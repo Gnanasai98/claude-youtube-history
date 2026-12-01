@@ -1,47 +1,26 @@
-# Python
-__pycache__/
-*.py[cod]
-*$py.class
-*.egg-info/
-dist/
-build/
-*.egg
-
-# Virtual environments
-venv/
-.venv/
-env/
-
-# IDE
-.vscode/
-.idea/
-*.swp
-*.swo
-*~
-
-# OS
-.DS_Store
-Thumbs.db
-
-# Claude Code
-.claude/
-.tmp/
-
-# YouTube API credentials (never commit)
-*oauth_token*.json
-*client_secret*.json
-credentials.json
-token.json
-
-# Environment variables
+# secrets
 .env
-.env.local
+client_secret*.json
+token*.json
+*.pem
 
-# Cache
-*.cache
-.cache/
+# runtime data (reports, episodes, renders live in $PP_WORKSPACE)
+workspace/
+.quota/
+__pycache__/
+*.pyc
+.venv/
 
-# Development files (not part of the skill)
-skill-forge/
-claude.md
-youtube-research.md
+# engine
+video/engine/node_modules/
+video/engine/out/
+video/engine/public/episodes/
+video/engine/public/art/
+video/engine/public/sfx/*
+!video/engine/public/sfx/README.md
+
+# media
+*.mp4
+*.wav
+*.mp3
+.DS_Store
