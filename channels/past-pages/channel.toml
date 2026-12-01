@@ -1,0 +1,118 @@
+# Past Pages channel profile.
+# Everything channel-specific lives in this folder. To reuse the pipeline for
+# another channel, copy this folder, edit it, and set PP_CHANNEL=<folder name>.
+# No secrets here: keys and tokens come from environment variables (.env.example).
+
+[channel]
+name = "Past Pages"
+youtube_id = "UCyw0dkN7hpNI0_gHSAHdUJw"
+niche = "long-form weird and dark history"
+formats = ["long (8-12 min, main)", "short (cut-down, secondary)"]
+audience_timezone = "Asia/Kolkata"   # daily report runs at 9 AM in this zone
+category_id = "27"                   # YouTube category: Education
+
+[files]
+# Paths relative to this folder
+style_guide = "style_guide.md"
+style_refs = "style_refs"
+art_style = "art/ART_STYLE.md"
+character_sheet = "art/character-sheet-peasant.png"
+title_patterns = "title_patterns.md"
+video_rules = "video_rules.md"
+
+[defaults]
+length_min = 10
+pace = "fast"
+words_per_minute = 150   # measured on our TTS
+
+[lengths]   # minutes -> narration word budget (+/- 5%)
+8 = 1200
+10 = 1500
+12 = 1800
+1 = 150     # Short cut-down only
+
+[voice]
+provider = "edge"                    # edge | gemini | manual
+edge_voice = "en-US-ChristopherNeural"
+edge_rate = "+10%"
+gemini_model = "gemini-2.5-pro-preview-tts"
+gemini_voice = "Charon"
+gemini_style = "Warm, clear male history documentary narrator, medium-fast and conversational, curious and dry-witted. Read the short joke lines flat and deadpan."
+chunk_words = 550                    # Gemini works best under ~600 words per request
+
+[report]
+outlier_multiple = 2.0               # flag videos >= 2x the channel's median views/day
+min_views = 300
+vidiq_days = ["Mon", "Thu"]          # paid vidIQ scans only on these days
+
+# Peers: similar-size animated / documentary history channels.
+# Leaders: big channels in the same format, to spot topics that work at scale.
+[[competitors]]
+id = "UC7ezywbDs-Y2mvccUsthH8Q"
+name = "Paper Chronicles"
+tier = "peer"
+[[competitors]]
+id = "UCf5U6lQ-ClJWSMgmD94qpBA"
+name = "History Unveiled Today"
+tier = "peer"
+[[competitors]]
+id = "UCbpwAptp-9-gZ5mJ81ZBfMQ"
+name = "Marey"
+tier = "peer"
+[[competitors]]
+id = "UCy6ljlNGJqlB3ntD_etsz7g"
+name = "History, Somehow"
+tier = "peer"
+[[competitors]]
+id = "UCe0FJPOIIv_zpX7aeyvR5dw"
+name = "Historious Vault"
+tier = "peer"
+[[competitors]]
+id = "UCeqzQE0fS2apX6EF7QcQVDQ"
+name = "Histora"
+tier = "peer"
+[[competitors]]
+id = "UCk4vK2yvniXttmn0cqtC1kw"
+name = "VELORUM HISTORY"
+tier = "peer"
+[[competitors]]
+id = "UCpl7LDz8sXXa3r8BU7y23fg"
+name = "DBL-History"
+tier = "peer"
+[[competitors]]
+id = "UCpN6lKTy2ImCmqz1ki2BX2g"
+name = "Past in Motion"
+tier = "peer"
+[[competitors]]
+id = "UCsXgr7AqWcswz_9C2HlQ3Hg"
+name = "Unfold the Past"
+tier = "peer"
+[[competitors]]
+id = "UCEi2u5k4F0fS_L5xCRhLnuA"
+name = "History Reading Hour"
+tier = "peer"
+[[competitors]]
+id = "UCc-N24Y5OA0gqbjBwe1ttfA"
+name = "Weird History"
+tier = "leader"
+[[competitors]]
+id = "UC510QYlOlKNyhy_zdQxnGYw"
+name = "Simple History"
+tier = "leader"
+[[competitors]]
+id = "UCfdNM3NAhaBOXCafH7krzrA"
+name = "The Infographics Show"
+tier = "leader"
+[[competitors]]
+id = "UC22BdTgxefuvUivrjesETjg"
+name = "History Matters"
+tier = "leader"
+[[competitors]]
+id = "UC4sEmXUuWIFlxRIFBRV6VXQ"
+name = "The History Guy"
+tier = "leader"
+
+[publish]
+privacy = "private"                  # the pipeline only ever uploads private
+contains_synthetic_media = true
+made_for_kids = false
