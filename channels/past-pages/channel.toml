@@ -32,11 +32,15 @@ words_per_minute = 150   # measured on our TTS
 1 = 150     # Short cut-down only
 
 [voice]
-provider = "edge"                    # edge | gemini | manual
+provider = "worker"                  # worker | edge | gemini | manual
+# worker: Gemini TTS behind our Cloudflare Worker. Key comes from env TTS_API_KEY, never here.
+worker_url = "https://nameless-violet-8430.utilapplication10.workers.dev"   # /tts is appended
+worker_voice = "Puck"                # the channel's narrator voice
+worker_max_chars = 9000              # worker refuses > 10,000 chars; keep headroom
 edge_voice = "en-US-ChristopherNeural"
 edge_rate = "+10%"
 gemini_model = "gemini-2.5-pro-preview-tts"
-gemini_voice = "Charon"
+gemini_voice = "Puck"                # same narrator as the worker
 gemini_style = "Warm, clear male history documentary narrator, medium-fast and conversational, curious and dry-witted. Read the short joke lines flat and deadpan."
 chunk_words = 550                    # Gemini works best under ~600 words per request
 

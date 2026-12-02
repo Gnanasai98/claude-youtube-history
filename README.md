@@ -60,7 +60,7 @@ Type these in Claude Code inside this repo (they live in `.claude/commands/`):
 | `/script` | Research, write and review the script |
 | `/revise <notes>` | Revise the script with your notes and re-review |
 | `/approve` | Approve whatever is waiting on you |
-| `/audio [--provider ...]` | Voice the approved script (edge, gemini or manual) |
+| `/audio [--provider ...]` | Voice the approved script (worker/Puck by default, or edge, gemini, manual) |
 | `/storyboard` | Beat table, cast, storyboard contact sheet |
 | `/video [preview]` | 1-minute preview, or full render + QA |
 | `/publish` | Metadata + thumbnail brief, then a **private** upload after you confirm |
