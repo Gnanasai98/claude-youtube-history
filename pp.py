@@ -11,7 +11,7 @@ Each slash command in .claude/commands/ calls one of these, then Claude writes o
   python pp.py stage <slug> <stage> [--note] set a stage (used by the skills)
   python pp.py stats [slug] [file]           word count + Script DNA checks (script/)
   python pp.py audio [slug] [--provider worker|edge|gemini|manual]   narration + timings (audio/)
-  python pp.py chunks [slug]                 Gemini chunks for manual voicing (audio/)
+  python pp.py chunks [slug]                 voice-over kit for the manual voice gate (audio/)
   python pp.py beats [slug]                  beats.json + beat table skeleton (storyboard/)
   python pp.py render [slug] <step> [args]   video/render.sh steps (video/)
   python pp.py publish [slug] [--confirm]    upload PRIVATE (publish/)
@@ -88,6 +88,10 @@ def cmd_audio(a):
     from audio.tts import make
     slug = episode.resolve(a.slug)
     r = make(slug, a.provider)
+    if r.get("voice_needed"):
+        episode.advance(slug, "voice_needed", "voice-over kit written")
+        print(json.dumps(r))
+        return
     episode.advance(slug, "audio_done", f"narration {r['duration']} s via {r['provider']}")
     print(json.dumps(r))
 

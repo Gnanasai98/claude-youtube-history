@@ -32,7 +32,7 @@ everything and re-sent its whole history on every step. This repo fixes that by 
 /report ──> you pick ──> /pick ──> length & pace ──> /script ──> you /approve
    │                                                    (research, write, review)
    ▼
-/audio (automatic) ──> /storyboard ──> you /approve ──> /video preview ──> you /approve
+/audio ──> you send MP3/WAV ──> /audio ──> /storyboard ──> you /approve ──> /video preview ──> you /approve
                                                                               │
                               you upload it yourself  <── you /approve <── /video (full + QA)
                               or /publish (private only, later scope)
@@ -60,7 +60,7 @@ Type these in Claude Code inside this repo (they live in `.claude/commands/`):
 | `/script` | Research, write and review the script |
 | `/revise <notes>` | Revise the script with your notes and re-review |
 | `/approve` | Approve whatever is waiting on you |
-| `/audio [--provider ...]` | Voice the approved script (worker/Puck by default, or edge, gemini, manual) |
+| `/audio [--provider ...]` | Voice the approved script (manual voice gate with Puck by default, or worker, edge, gemini) |
 | `/storyboard` | Beat table, cast, storyboard contact sheet |
 | `/video [preview]` | 1-minute preview, or full render + QA |
 | `/publish` | Metadata + thumbnail brief, then a **private** upload after you confirm |
@@ -115,7 +115,8 @@ python pp.py setup                 # npm install for the engine, copy channel ar
   For Past Pages in the Claude project, use `PP_WORKSPACE=/mnt/project-files/automation`, which already
   has this layout (`reports/`, `scripts/<slug>/`, `videos/`, `state/`).
 - **Sound:** the music bed and sfx are not in git (licence). Point `PP_ASSETS` at a folder with `sfx/`.
-- **Voice:** edge works with no key. Gemini needs `GEMINI_API_KEY`. For Gemini audio, `pip install
+- **Voice:** default is the manual voice gate (you voice `narration_chunks.md` in AI Studio with Puck and
+  send back the file). edge works with no key; worker needs `TTS_API_KEY` and Cloudflare credits. Gemini needs `GEMINI_API_KEY`. For Gemini audio, `pip install
   faster-whisper` gives exact sentence timings; without it, timings are approximate.
 - **YouTube upload (later scope):** run `python publish/get_token.py client_secret.json` once on your own
   computer and put `YT_CLIENT_ID`, `YT_CLIENT_SECRET`, `YT_REFRESH_TOKEN` in `.env`.
@@ -133,7 +134,8 @@ in the Past Pages papercraft style, so a different look needs its own rig and se
 |---|---|
 | Report, ideas, pick, status, approve | working |
 | Script pipeline + `script_stats.py` | working (checked on the siege-food script) |
-| Audio: edge, manual chunks | working; Gemini API path written, not yet run with a key |
+| Audio: manual voice gate, edge | working (gate checked end to end with mp3 input) |
+| Audio: worker (Gemini TTS, Puck) | written; live call blocked on Cloudflare AI Gateway credits |
 | Storyboard beats + builder kit | working; the beat table is still filled by Claude |
 | Video render, mix, QA, range fixes | working from the new location (bundle, stills, preview checked) |
 | Publish (private upload) | written, dry-run only; needs OAuth env vars |

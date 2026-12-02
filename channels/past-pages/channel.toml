@@ -32,7 +32,7 @@ words_per_minute = 150   # measured on our TTS
 1 = 150     # Short cut-down only
 
 [voice]
-provider = "worker"                  # worker | edge | gemini | manual
+provider = "manual"                  # manual (voice gate: owner voices in AI Studio) | worker | edge | gemini
 # worker: Gemini TTS behind our Cloudflare Worker. Key comes from env TTS_API_KEY, never here.
 worker_url = "https://nameless-violet-8430.utilapplication10.workers.dev"   # /tts is appended
 worker_voice = "Puck"                # the channel's narrator voice

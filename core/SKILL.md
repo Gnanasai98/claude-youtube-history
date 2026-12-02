@@ -33,7 +33,8 @@ Those files win over any generic reference in this repo.
 1. Report and title ideas -> owner picks a title.
 2. Length and pace menu -> owner picks, or says "defaults".
 3. Script + scorecard + sources -> owner approves (`/approve`) or sends `/revise <notes>`.
-4. Audio -> automatic, no gate.
+4. Voice -> `/audio` delivers the voice-over kit (Puck, chunks, cues); the owner sends back the MP3/WAV;
+   `/audio` again masters and times it. (Automatic, no gate, only if the provider is edge or worker.)
 5. Storyboard: cast sheet, beat table, contact sheet -> approve.
 6. 1-minute preview -> approve.
 7. Full render + QA -> owner approves, then uploads it themselves or runs `/publish` (private only).

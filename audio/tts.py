@@ -10,9 +10,11 @@ Providers (default from channels/<ch>/channel.toml [voice].provider):
   edge    Free Microsoft Edge neural voice. Gives per-word timings directly. Works offline of any key.
   gemini  Gemini TTS over the REST API (needs GEMINI_API_KEY). Better acting, no word timings,
           so audio/align.py places sentences on the waveform afterwards.
-  manual  You generate audio yourself (e.g. Google AI Studio) from narration_chunks.md
-          (`pp.py chunks`), drop the files in scripts/<slug>/audio/chunks_raw/1.wav, 2.wav...,
-          then run this again with --provider manual to join, normalise and align them.
+  manual  The voice gate (current default). The first run writes the voice-over kit
+          narration_chunks.md (Puck, chunks under the 10k limit, delivery cues), sets the stage to
+          voice_needed and stops. The owner sends back the audio: one file saved as
+          scripts/<slug>/audio/voice.wav|mp3|m4a, or one per chunk in audio/chunks_raw/1.wav|mp3, 2...
+          The next run joins, normalises and aligns them, like any other provider.
 
 Output in scripts/<slug>/:
   narration.wav     48 kHz mono, loudness-normalised to -16 LUFS
@@ -264,6 +266,27 @@ def _with_gaps(parts: list[Path], tmp: Path) -> list[Path]:
     return out
 
 
+# ---------- manual ----------
+
+AUDIO_EXT = (".wav", ".mp3", ".m4a", ".ogg", ".flac")
+
+
+def manual_files(d: Path) -> list[Path]:
+    """The owner's voice file(s): audio/voice.* wins, else audio/chunks_raw/<n>.* in number order."""
+    single = [p for p in sorted((d / "audio").glob("voice.*")) if p.suffix.lower() in AUDIO_EXT]
+    if single:
+        return single[:1]
+    raw = d / "audio" / "chunks_raw"
+    files = [p for p in raw.glob("*") if p.suffix.lower() in AUDIO_EXT] if raw.exists() else []
+    return sorted(files, key=lambda p: (0, int(p.stem)) if p.stem.isdigit() else (1, p.stem))
+
+
+def _to_wav(src: Path, tmp: Path, i: int) -> Path:
+    wav = tmp / f"m{i}.wav"
+    _ff("-i", src, "-ar", "24000", "-ac", "1", wav)   # mp3/m4a/wav all become the same format
+    return wav
+
+
 # ---------- shared ----------
 
 def join(parts: list[Path], out: Path, tmp: Path) -> float:
@@ -297,10 +320,14 @@ def make(slug: str, provider: str | None = None, source: str = "script.md") -> d
     elif provider == "gemini":
         parts = voice_gemini(chunk_paragraphs(paragraphs, v["chunk_words"]), tmp, v)
     elif provider == "manual":
-        raw = d / "audio" / "chunks_raw"
-        parts = sorted(raw.glob("*.wav"), key=lambda p: int(p.stem) if p.stem.isdigit() else p.stem) if raw.exists() else []
-        if not parts:
-            raise SystemExit(f"Put your recorded chunks in {raw}/1.wav, 2.wav ... first (see `pp.py chunks`).")
+        found = manual_files(d)
+        if not found:
+            from audio import gemini_chunks
+            kit = gemini_chunks.make(slug)
+            return {"voice_needed": True, "kit": str(kit), "drop": str(d / "audio")}
+        parts = [_to_wav(f, tmp, i) for i, f in enumerate(found, 1)]
+        if len(parts) > 1:
+            parts = _with_gaps(parts, tmp)
     else:
         raise SystemExit(f"Unknown provider {provider}")
 
