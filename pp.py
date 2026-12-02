@@ -16,6 +16,7 @@ Each slash command in .claude/commands/ calls one of these, then Claude writes o
   python pp.py render [slug] <step> [args]   video/render.sh steps (video/)
   python pp.py publish [slug] [--confirm]    upload PRIVATE (publish/)
   python pp.py quota                         YouTube API quota used today
+  python pp.py compare video|channel|strats ...   facts for the /compare-* commands (compare/)
 
 [slug] defaults to the most recently touched unfinished episode.
 """
@@ -120,6 +121,11 @@ def cmd_quota(a):
     subprocess.run([sys.executable, str(REPO / "core" / "youtube" / "quota_tracker.py"), "--check"], check=True)
 
 
+def cmd_compare(a):
+    from compare.compare import main as compare_main
+    compare_main(a.args)
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = p.add_subparsers(dest="cmd", required=True)
@@ -136,6 +142,7 @@ def main():
     s = sub.add_parser("render"); s.add_argument("slug"); s.add_argument("step"); s.add_argument("args", nargs="*"); s.set_defaults(f=cmd_render)
     s = sub.add_parser("publish"); s.add_argument("slug", nargs="?"); s.add_argument("--confirm", action="store_true"); s.set_defaults(f=cmd_publish)
     sub.add_parser("quota").set_defaults(f=cmd_quota)
+    s = sub.add_parser("compare", add_help=False); s.add_argument("args", nargs=argparse.REMAINDER); s.set_defaults(f=cmd_compare)
     a = p.parse_args()
     a.f(a)
 

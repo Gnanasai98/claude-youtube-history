@@ -7,3 +7,5 @@ google-auth-oauthlib      # publish/get_token.py (run once on your own computer)
 # optional:
 # faster-whisper          # audio/align.py exact sentence timings for Gemini/manual audio
 # youtube-transcript-api  # research/youtube_data/fetch_transcript.py
+yt-dlp                    # compare: captions + storyboard frames (+ video on your own PC)
+Pillow                    # compare: contact sheets

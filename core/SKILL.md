@@ -20,6 +20,7 @@ Read this file, then ONLY the feature SKILL.md for the command you were given. D
 | `/video [preview]` | `video/SKILL.md` | `python pp.py render <slug> ...` |
 | `/publish` | `publish/SKILL.md` | `python pp.py publish` (dry run first) |
 | `/status` | this file | `python pp.py status` |
+| `/compare-video` `/compare-channel` `/compare-channel-strats` | `compare/SKILL.md` | `python pp.py compare ...` |
 
 If a message is not one of these commands, ask which command is meant instead of improvising.
 
