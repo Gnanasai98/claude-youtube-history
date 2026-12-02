@@ -1,5 +1,5 @@
 # Live check of the Cloudflare Worker TTS (Gemini, voice Puck).
-# Runs on demand (Actions tab -> TTS smoke test -> Run workflow) and on PRs that touch the audio code.
+# Runs on demand only (Actions tab -> TTS smoke test -> Run workflow), since it spends Cloudflare credits.
 # Uses the repo secret TTS_API_KEY; the key is never printed.
 name: TTS smoke test
 on:
@@ -8,8 +8,6 @@ on:
       text:
         description: Line to voice
         default: "In fifteen eighteen, a woman stepped into the street and started dancing. She did not stop."
-  pull_request:
-    paths: ["audio/**", ".github/workflows/tts-smoke-test.yml", "channels/*/channel.toml"]
 permissions:
   contents: read
 jobs:
