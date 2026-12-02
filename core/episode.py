@@ -17,6 +17,7 @@ STAGES = [
     ("picked", "length and pace chosen", "/script"),
     ("script_review", "script delivered, waiting for approval", "/approve or /revise <notes>"),
     ("script_approved", "script approved", "/audio"),
+    ("voice_needed", "voice-over kit delivered, waiting for the owner's MP3/WAV", "save it as audio/voice.mp3 (or .wav), then /audio"),
     ("audio_done", "narration and timings ready", "/storyboard"),
     ("storyboard_review", "cast sheet, beat table and stills delivered, waiting for approval", "/approve"),
     ("storyboard_approved", "storyboard approved", "/video preview"),

@@ -1,7 +1,8 @@
 ---
 description: Voice the approved script and build timings
-argument-hint: [--provider worker|edge|gemini|manual]
+argument-hint: [--provider manual|worker|edge|gemini]
 ---
 
 Read `core/SKILL.md` (router and cost rules), then `audio/SKILL.md`, and do the **audio** step only, with arguments: $ARGUMENTS
-Stop at the next approval gate.
+Stop at the next approval gate. With the manual provider, the first run stops at the voice gate:
+deliver narration_chunks.md and ask the owner to send the MP3 or WAV.
