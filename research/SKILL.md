@@ -17,9 +17,23 @@
 
 Scheduling: run it daily at 9 AM in `channel.audience_timezone` as a fresh session with just "/report".
 
+## /analyze [video or period] and /competitor [channel]
+Upstream's analytics and competitor skills. Read `core/references/upstream-map.md` first, then only
+`references/analyze.md` or `references/competitor.md`.
+1. Context comes from `channel.toml`; subscriber and view numbers from the latest report and snapshot.
+2. Data, cheapest first: the snapshot, `python pp.py yt channel <id or @handle>` (about 3 units),
+   `python pp.py yt transcript <video>` (no quota), `python pp.py yt analytics <ids>` (OAuth, our own
+   channel only). `pp.py yt search` (100 units) and DataForSEO only when the owner asks.
+3. `/competitor` runs inline as one pass; its 4 parallel agents only on "full". With no channel given,
+   use the peers in `channel.toml`.
+4. Write `$PP_WORKSPACE/growth/<date>-analyze.md` or `<date>-competitor-<name>.md`. Send the path and a
+   3-to-5-line summary. Title ideas it produces go to the owner as suggestions; they still go through
+   `/pick`. Stop.
+
 ## Other tools here
-- `research/youtube_data/` (upstream, needs `YOUTUBE_API_KEY`): `fetch_channel_data.py`,
-  `fetch_video_analytics.py` (OAuth), `search_competitor_videos.py` (100 units/search, avoid),
-  `fetch_transcript.py`. All track quota via `core/youtube/quota_tracker.py`.
+- `research/youtube_data/` (upstream, needs `YOUTUBE_API_KEY`), run through `python pp.py yt ...`:
+  `fetch_channel_data.py` (`yt channel`), `fetch_video_analytics.py` (`yt analytics`, OAuth),
+  `search_competitor_videos.py` (`yt search`, 100 units/search, avoid), `fetch_transcript.py`
+  (`yt transcript`). All track quota via `core/youtube/quota_tracker.py`.
 - `references/`: algorithm, analytics, competitor and analyze guides from upstream, for deeper
   one-off analysis only. Not needed for the daily report.

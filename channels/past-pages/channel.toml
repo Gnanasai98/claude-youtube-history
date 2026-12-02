@@ -11,6 +11,12 @@ formats = ["long (8-12 min, main)", "short (cut-down, secondary)"]
 audience_timezone = "Asia/Kolkata"   # daily report runs at 9 AM in this zone
 category_id = "27"                   # YouTube category: Education
 
+[growth]
+# Answers to upstream's context questions, so /audit /strategy /seo etc. never have to ask.
+size_tier = "new"                    # new <1K | growing 1-10K | established 10-100K | authority 100K+
+primary_goal = "growth"              # growth | monetisation | authority | engagement
+channel_type = "education"           # template in channels/_templates/<type>-channel.md
+
 [files]
 # Paths relative to this folder
 style_guide = "style_guide.md"

@@ -21,6 +21,9 @@ but write one JSON:
  "best_lines":["..."],
  "notes":"two sentences at most"}
 
+Retention also checks the upstream merge (`references/upstream-merge.md`): a re-hook near 60%, an ending
+with energy to the last word, and at least 3 `predicted_drop_points`, each with a matching fix.
+
 Rules: anything factually wrong or unsupported, any banned phrase, and any invented words put in a
 real named person's mouth are "must". Pass only with no "must" issues and every score at least 8.
 Save as `{DIR}/review_v{N}.json`. Return only a 3-line summary to the caller.

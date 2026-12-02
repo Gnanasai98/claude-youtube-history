@@ -9,7 +9,7 @@ command needs.
 | Folder | Feature | Code | Claude's part |
 |---|---|---|---|
 | `core/` | router skill, gates, episode state, config, script markup, YouTube auth + quota | `config.py`, `episode.py`, `markup.py`, `youtube/` | routing |
-| `channels/` | swappable channel profile (voice, art, competitors, titles, motion rules) | `channel.toml` | none |
+| `channels/` | swappable channel profile (voice, art, competitors, titles, motion rules); `_templates/` = upstream channel-type templates | `channel.toml` | none |
 | `research/` | daily snapshot of channel + competitors | `daily_snapshot.py`, `youtube_data/` | write the report |
 | `ideas/` | title ideas, pick, length/pace menu | (`pp.py pick`) | choose ideas |
 | `script/` | researcher, outliner, writer, reviewers | `script_stats.py` | write + review |
@@ -18,10 +18,11 @@ command needs.
 | `video/` | Remotion engine, chunked render, mix, QA, range fixes | `render.sh`, `mix.sh`, `rerender_range.sh`, `engine/` | judge one contact sheet |
 | `publish/` | metadata, thumbnail brief, private upload | `upload.py`, `get_token.py` | write metadata |
 | `compare/` | /compare-video, /compare-channel, /compare-channel-strats | `compare.py` | judge one summary, write the report |
-| `shorts/` | Shorts guides (secondary) | | |
-| `_unused/` | upstream features not used here (audit, monetize, calendar, repurpose, strategy, templates) | | |
+| `growth/` | /audit, /strategy, /calendar, /monetize (upstream advisory skills) | (`pp.py yt`) | run one guide, write the file |
+| `shorts/` | /shorts, /repurpose (secondary format) | | plan cut-downs |
+| `_unused/` | upstream install scripts only (we ship as a repo, not a ~/.claude install) | | |
 
-`pp.py` is the single entry point for all code. `.claude/commands/` holds the slash commands.
+`pp.py` is the single entry point for all code. `UPSTREAM.md` lists where every upstream claude-youtube file lives here. `.claude/commands/` holds the slash commands.
 
 ## Rules
 - Each command runs in its own short session and starts from `scripts/<slug>/HANDOFF.md`.

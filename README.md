@@ -7,9 +7,10 @@ upload), stopping for your approval after every stage.
 Built for the *Past Pages* channel (papercraft, 8-12 minute weird-and-dark history videos) but
 reusable for any channel by swapping one folder: `channels/<name>/`.
 
-Forked from [AgriciDaniel/claude-youtube](https://github.com/AgriciDaniel/claude-youtube) (MIT). Its
-retention scripting guide, SEO/metadata/thumbnail guides, YouTube API scripts and quota tracker are kept
-inside the feature folders below. Thanks to the original author.
+Forked from [AgriciDaniel/claude-youtube](https://github.com/AgriciDaniel/claude-youtube) (MIT). All 14 of its
+sub-skills, 9 references, 9 channel templates and its YouTube API scripts live in the feature folders
+below and run as slash commands (see *Advisory commands*). [UPSTREAM.md](UPSTREAM.md) maps every file.
+Thanks to the original author.
 
 ---
 
@@ -66,6 +67,24 @@ Type these in Claude Code inside this repo (they live in `.claude/commands/`):
 | `/publish` | Metadata + thumbnail brief, then a **private** upload after you confirm |
 | `/status` | Where each video is and what is waiting on you |
 
+### Advisory commands (from upstream claude-youtube)
+
+These never pass a gate or upload anything. Each writes one file and stops. Upstream's
+`/youtube <sub-skill>` form also works.
+
+| Command | What it does |
+|---|---|
+| `/audit` | Channel audit with a prioritised fix list |
+| `/strategy` | Positioning, content pillars, growth plan |
+| `/calendar` | Content calendar of title slots (each still goes through `/pick`) |
+| `/monetize` | YPP progress, revenue streams, sponsorship readiness |
+| `/analyze` | Interpret channel or video analytics |
+| `/competitor [channel]` | Top videos, keyword, format and audience gaps |
+| `/ideate [topic]` | Deeper, demand-scored idea list (ends at the `/pick` gate) |
+| `/hook` | 5 cold-open variants for the picked title; `/script` uses the one you choose |
+| `/seo`, `/metadata`, `/thumbnail` | Packaging for a video at any stage; `/publish` reuses them |
+| `/shorts`, `/repurpose` | Shorts and clip plans cut from an approved video |
+
 The code behind them is runnable on its own:
 
 ```bash
@@ -80,13 +99,15 @@ python pp.py beats                        # beats.json, beat_table.md, build_epi
 python pp.py render <slug> bundle|stills|preview|chunks|join|mix|qa|small|range a b
 python pp.py publish --confirm            # private upload, only after the final /approve
 python pp.py quota                        # YouTube API units used today
+python pp.py yt channel @handle --videos 20   # upstream API scripts: channel|analytics|search|transcript|auth
 ```
 
 ## Folder structure (one folder per feature)
 
 ```
 core/          router SKILL.md, gates + episode state, config, script markup, YouTube auth + quota
-channels/      channel profiles; past-pages/ = voice, art style, competitors, titles, motion rules
+channels/      channel profiles; past-pages/ = voice, art style, competitors, titles, motion rules;
+               _templates/ = upstream's 9 channel-type templates
 research/      daily snapshot crawler, upstream YouTube API scripts, analytics references
 ideas/         title ideas, /pick, length and pace menu
 script/        researcher / outliner / writer / reviewer roles, script_stats.py, retention guides
@@ -94,8 +115,10 @@ audio/         TTS (edge, Gemini API, manual), sentence alignment, loudness enve
 storyboard/    beats + beat table generator, beat builder kit, full example builder
 video/         Remotion 4 engine, chunked render, mix, QA checklist, range re-render
 publish/       metadata, SEO and thumbnail guides, private uploader, OAuth token helper
-shorts/        Shorts guides (secondary format)
-_unused/       upstream features not used here: audit, monetize, calendar, repurpose, strategy, templates
+growth/        /audit, /strategy, /calendar, /monetize (upstream channel-growth skills)
+shorts/        /shorts, /repurpose (secondary format)
+compare/       /compare-video, /compare-channel, /compare-channel-strats
+_unused/       upstream install scripts only
 pp.py          single entry point for all code
 ```
 
