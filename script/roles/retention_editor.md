@@ -10,6 +10,9 @@ Check:
 - Is the order right (strong opener, best last)?
 - Are the subscribe line placement, the ending callback and the total length (1,250 to 1,700 words) right?
 - Is there at least one filmable [SCENE] per segment?
+- Is there a re-hook near 60% that makes the rest feel like the best part?
+- Does the ending keep its energy to the last word (no wind-down, no "thanks for watching")?
+- List at least 3 predicted drop points, each with a fix in the issues list.
 - Script DNA (style guide):
   - Twist by word 40? Question said out loud? `[TITLE]` 100 to 200 words in?
   - Skits about every 45 to 75 s, the first inside 60 s, with no gap over 90 s without a skit or an action scene?

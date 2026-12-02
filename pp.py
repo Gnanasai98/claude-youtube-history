@@ -17,6 +17,7 @@ Each slash command in .claude/commands/ calls one of these, then Claude writes o
   python pp.py publish [slug] [--confirm]    upload PRIVATE (publish/)
   python pp.py quota                         YouTube API quota used today
   python pp.py compare video|channel|strats ...   facts for the /compare-* commands (compare/)
+  python pp.py yt channel|analytics|search|transcript|auth ...   upstream YouTube API scripts (research/)
 
 [slug] defaults to the most recently touched unfinished episode.
 """
@@ -126,6 +127,21 @@ def cmd_compare(a):
     compare_main(a.args)
 
 
+YT = {
+    "channel": "research/youtube_data/fetch_channel_data.py",
+    "analytics": "research/youtube_data/fetch_video_analytics.py",
+    "search": "research/youtube_data/search_competitor_videos.py",
+    "transcript": "research/youtube_data/fetch_transcript.py",
+    "auth": "core/youtube/youtube_auth.py",
+}
+
+
+def cmd_yt(a):
+    if not a.args or a.args[0] not in YT:
+        sys.exit("usage: pp.py yt " + "|".join(YT) + " [args]  (see each script's --help)")
+    sys.exit(subprocess.run([sys.executable, str(REPO / YT[a.args[0]]), *a.args[1:]]).returncode)
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = p.add_subparsers(dest="cmd", required=True)
@@ -143,6 +159,7 @@ def main():
     s = sub.add_parser("publish"); s.add_argument("slug", nargs="?"); s.add_argument("--confirm", action="store_true"); s.set_defaults(f=cmd_publish)
     sub.add_parser("quota").set_defaults(f=cmd_quota)
     s = sub.add_parser("compare", add_help=False); s.add_argument("args", nargs=argparse.REMAINDER); s.set_defaults(f=cmd_compare)
+    s = sub.add_parser("yt", add_help=False); s.add_argument("args", nargs=argparse.REMAINDER); s.set_defaults(f=cmd_yt)
     a = p.parse_args()
     a.f(a)
 

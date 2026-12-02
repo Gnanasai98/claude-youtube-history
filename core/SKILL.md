@@ -1,6 +1,6 @@
 ---
 name: youtube-history-pipeline
-description: Router for the history-channel video pipeline. Use for /report /ideas /pick /script /revise /approve /audio /storyboard /video /publish /status. Each command runs one stage, then stops at its approval gate.
+description: Router for the history-channel video pipeline. Use for /report /ideas /pick /script /revise /approve /audio /storyboard /video /publish /status, and the upstream advisory commands (/audit /strategy /calendar /monetize /analyze /competitor /ideate /hook /seo /metadata /thumbnail /shorts /repurpose /youtube). Each command runs one stage, then stops at its approval gate.
 ---
 
 # Pipeline router
@@ -21,6 +21,19 @@ Read this file, then ONLY the feature SKILL.md for the command you were given. D
 | `/publish` | `publish/SKILL.md` | `python pp.py publish` (dry run first) |
 | `/status` | this file | `python pp.py status` |
 | `/compare-video` `/compare-channel` `/compare-channel-strats` | `compare/SKILL.md` | `python pp.py compare ...` |
+
+### Advisory commands (from upstream claude-youtube; no gate, no stage change)
+They write one file and stop. Each reads `core/references/upstream-map.md` for paths and context.
+
+| Command | Feature skill |
+|---|---|
+| `/audit` `/strategy` `/calendar` `/monetize` | `growth/SKILL.md` |
+| `/analyze` `/competitor` | `research/SKILL.md` |
+| `/ideate` | `ideas/SKILL.md` (ends at gate 1) |
+| `/hook` | `script/SKILL.md` |
+| `/seo` `/metadata` `/thumbnail` | `publish/SKILL.md` (standalone section) |
+| `/shorts` `/repurpose` | `shorts/SKILL.md` |
+| `/youtube <sub-skill>` | upstream alias for any of the above (and `script`) |
 
 If a message is not one of these commands, ask which command is meant instead of improvising.
 

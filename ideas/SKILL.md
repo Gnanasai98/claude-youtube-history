@@ -10,6 +10,12 @@ Use the latest `reports/*.md` and snapshot for context (do not re-run the crawl)
 Keep titles honest: nothing the script cannot pay off. Upstream's `references/ideate.md` has extra
 keyword-scoring methods if a deeper pass is asked for.
 
+## /ideate [topic]
+Upstream's data-driven idea generator: a deeper pass than `/ideas`, with keyword and demand scoring.
+Read `core/references/upstream-map.md`, then follow `references/ideate.md`. Titles follow the channel's
+`title_patterns.md`; drop any idea outside `niche`. Write `$PP_WORKSPACE/growth/<date>-ideate.md` and end
+with "reply `/pick <number>`". Stop (gate 1).
+
 ## /pick <number or title>
 1. Resolve the number against the latest report or ideas list; otherwise use the given title.
 2. Show the **length and pace menu** (gate 2), defaults pre-selected from `channel.toml`:
