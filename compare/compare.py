@@ -6,6 +6,7 @@ Code gathers and measures; Claude only reads the compact JSON + one contact shee
   python pp.py compare video <url|id> [<url|id> ...] [--video] [--name NAME]
   python pp.py compare channel <@handle|url|UCid> [--vs ours|<channel>] [-n 30] [--name NAME]
   python pp.py compare strats <@handle|url|UCid> [<channel> ...] [-n 30] [--name NAME]
+  python pp.py compare frames <url|id|file> [<url|id|file>] [--start m:ss] [--secs 60]   (see frames.py)
 
 Outputs go to $PP_WORKSPACE/compare/<name>/ :
   summary.json          the only file Claude needs to read (small)
@@ -387,6 +388,10 @@ def thumbs_sheet(rows: list[dict], out: Path, k: int = 12) -> str | None:
 
 
 def main(argv=None):
+    argv = sys.argv[1:] if argv is None else argv
+    if argv and argv[0] == "frames":   # frame-by-frame minute: compare/frames.py
+        from compare.frames import main as frames_main
+        return frames_main(argv[1:])
     p = argparse.ArgumentParser(prog="pp.py compare")
     sub = p.add_subparsers(dest="mode", required=True)
     v = sub.add_parser("video"); v.add_argument("videos", nargs="+"); v.add_argument("--video", action="store_true")

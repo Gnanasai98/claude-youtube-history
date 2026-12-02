@@ -14,6 +14,16 @@ the report. No subagents. Output: `$PP_WORKSPACE/compare/<name>/report.md` (copy
 | `/compare-video <url> [<url> ...]` | `python pp.py compare video <urls> [--video] [--file <id>=<path>]` |
 | `/compare-channel <@handle or url> [vs <other>]` | `python pp.py compare channel <target> --vs ours` |
 | `/compare-channel-strats <@a> [<@b> ...]` | `python pp.py compare strats <targets>` (adds our channel) |
+| `/compare-video <url or file> frames [m:ss]` (animation style) | `python pp.py compare frames <url or file> [<ours>] --start m:ss` |
+
+**Frames mode** (owner asks for frame by frame / animation style): measures every frame of one minute
+(default 0:00, `--secs 60`). Pass our latest render as the second source to compare. Read `summary.json`,
+view `sheet.jpg` (1 frame/s) and `strips.jpg` (8 consecutive frames at the 4 busiest moments) once each.
+Judge: drawing rate and frame holds (on 1s/2s), shot length, camera moves and easing, how characters move
+(limbs, mouths, blinks, squash), transitions, on-screen text, palette and lighting. Report point 4 then
+names changes to `channels/past-pages/video_rules.md` or the engine (`video/engine/`). The cloud usually
+can't download from YouTube (googlevideo.com 403): ask the owner for the file (or just the minute) and
+pass its path.
 
 One URL in `/compare-video` = compare it against our latest long video (find it in the channel summary or
 pass both). `vs` defaults to our channel.

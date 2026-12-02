@@ -16,7 +16,7 @@ Each slash command in .claude/commands/ calls one of these, then Claude writes o
   python pp.py render [slug] <step> [args]   video/render.sh steps (video/)
   python pp.py publish [slug] [--confirm]    upload PRIVATE (publish/)
   python pp.py quota                         YouTube API quota used today
-  python pp.py compare video|channel|strats ...   facts for the /compare-* commands (compare/)
+  python pp.py compare video|channel|strats|frames ...   facts for the /compare-* commands (compare/)
 
 [slug] defaults to the most recently touched unfinished episode.
 """
