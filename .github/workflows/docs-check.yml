@@ -1,0 +1,21 @@
+# Fails a PR when the instruction docs drift: a rule ID defined twice or never defined,
+# the same instruction copied into two files, a broken link or path, or an oversized file.
+# Same check as `python pp.py docs` locally. Rules: CLAUDE.md [DOCS-01] to [DOCS-06], docs/rules/docs.md.
+name: Docs check
+on:
+  pull_request:
+    paths: ["**.md", "src/core/docs_check.py", ".github/workflows/docs-check.yml"]
+  push:
+    branches: [main]
+    paths: ["**.md", "src/core/docs_check.py"]
+permissions:
+  contents: read
+jobs:
+  docs:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python src/core/docs_check.py --root .

@@ -20,12 +20,12 @@ The first video made with this workflow cost about **57M tokens**, because one l
 everything and re-sent its whole history on every step. This repo fixes that by design:
 
 1. **One command = one short session.** Each stage writes `HANDOFF.md` + `state.json`; the next
-   session reads those (a few hundred tokens), never the old thread.
+   session reads those (a few hundred tokens), never the old thread. ([COST-01])
 2. **Code does the mechanical work.** Crawling stats, counting words, Script DNA checks, voicing,
-   timings, beat lists, rendering, QA, uploading: all are `pp.py` subcommands that print 1-3 lines.
+   timings, beat lists, rendering, QA, uploading: all are `pp.py` subcommands that print 1-3 lines. ([COST-02])
 3. **Claude only does judgment:** picking ideas, writing, reviewing, filling the beat table, and
-   looking at one contact sheet per stage.
-4. **Cheap mode by default:** one researcher, one combined reviewer, one revision round.
+   looking at one contact sheet per stage. ([COST-03])
+4. **Cheap mode by default:** one researcher, one combined reviewer, one revision round. ([COST-04])
 
 ## The flow
 
@@ -109,7 +109,8 @@ python pp.py yt channel @handle --videos 20   # upstream API scripts: channel|an
 .claude-plugin/    plugin manifest
 .github/           workflows, issue and PR templates
 pp.py              single entry point for all code
-CLAUDE.md  README.md  ARCHITECTURE.md  CODING_PRACTICES.md  UPSTREAM.md
+CLAUDE.md  README.md  UPSTREAM.md  CHANGELOG.md
+docs/              architecture/, rules/, checklists/ (CLAUDE.md is the index)
 .env.example  .gitignore  requirements.txt
 src/
   core/          router SKILL.md, gates + episode state, config, script markup, YouTube auth + quota
@@ -128,8 +129,8 @@ src/
   _unused/       upstream install scripts only
 ```
 
-See [ARCHITECTURE.md](ARCHITECTURE.md) for how the pieces fit and [CODING_PRACTICES.md](CODING_PRACTICES.md)
-for how to add to them.
+See [CLAUDE.md](CLAUDE.md) for the index of every doc and rule, starting with
+[docs/architecture/overview.md](docs/architecture/overview.md).
 
 Each feature folder holds its own `SKILL.md` (what Claude does), its code, and its references.
 

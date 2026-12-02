@@ -1,6 +1,6 @@
 # /publish: metadata, thumbnail brief, private upload (later scope)
 
-Only after the owner approved the final video (`stage == video_approved`). Never publishes publicly.
+Only after the owner approved the final video (`stage == video_approved`, [GATE-07]). Private only: [SAFE-01].
 
 1. **Metadata** (skip if `/metadata` already wrote it): follow `references/metadata.md` and `references/seo.md` (upstream), but titles follow the
    channel's `title_patterns.md`. Write `scripts/<slug>/metadata.json`:

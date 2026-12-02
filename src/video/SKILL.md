@@ -4,7 +4,7 @@ The engine is Remotion 4 in `src/video/engine/` (one-time `python pp.py setup`; 
 holding `sfx/` because the music and sfx are not in git). Each step prints 1-3 lines.
 
 ## Reuse, don't rebuild
-- Rig and expressions: `src/Paper/Peasant.tsx`. Cast looks: `src/Paper/siegeCast.ts` (one line per look).
+- Rig and expressions: `src/video/engine/src/Paper/Peasant.tsx`. Cast looks: `src/video/engine/src/Paper/siegeCast.ts` (one line per look).
 - Sets: about 60 in `SiegeSets.tsx`, `SiegeSets2.tsx`, `SiegeBoard.tsx`. Reuse by name, reskin with colours.
 - Player: `SiegeEpisode.tsx` plays `episode.json` beats: cast acts (hop, shiver, nod, chew, shake, gesture),
   talking mouths from `env.json`, tags, seals, cards, chapter page-turns, compare bars, book close.
