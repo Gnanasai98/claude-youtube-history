@@ -5,7 +5,7 @@ Claude Code. It goes from a daily channel report to a rendered MP4 (and optional
 upload), stopping for your approval after every stage.
 
 Built for the *Past Pages* channel (papercraft, 8-12 minute weird-and-dark history videos) but
-reusable for any channel by swapping one folder: `channels/<name>/`.
+reusable for any channel by swapping one folder: `src/channels/<name>/`.
 
 Forked from [AgriciDaniel/claude-youtube](https://github.com/AgriciDaniel/claude-youtube) (MIT). All 14 of its
 sub-skills, 9 references, 9 channel templates and its YouTube API scripts live in the feature folders
@@ -102,25 +102,34 @@ python pp.py quota                        # YouTube API units used today
 python pp.py yt channel @handle --videos 20   # upstream API scripts: channel|analytics|search|transcript|auth
 ```
 
-## Folder structure (one folder per feature)
+## Folder structure (configs at the root, one folder per feature under `src/`)
 
 ```
-core/          router SKILL.md, gates + episode state, config, script markup, YouTube auth + quota
-channels/      channel profiles; past-pages/ = voice, art style, competitors, titles, motion rules;
-               _templates/ = upstream's 9 channel-type templates
-research/      daily snapshot crawler, upstream YouTube API scripts, analytics references
-ideas/         title ideas, /pick, length and pace menu
-script/        researcher / outliner / writer / reviewer roles, script_stats.py, retention guides
-audio/         TTS (edge, Gemini API, manual), sentence alignment, loudness envelope
-storyboard/    beats + beat table generator, beat builder kit, full example builder
-video/         Remotion 4 engine, chunked render, mix, QA checklist, range re-render
-publish/       metadata, SEO and thumbnail guides, private uploader, OAuth token helper
-growth/        /audit, /strategy, /calendar, /monetize (upstream channel-growth skills)
-shorts/        /shorts, /repurpose (secondary format)
-compare/       /compare-video, /compare-channel, /compare-channel-strats
-_unused/       upstream install scripts only
-pp.py          single entry point for all code
+.claude/commands/  slash commands (Claude Code only looks here)
+.claude-plugin/    plugin manifest
+.github/           workflows, issue and PR templates
+pp.py              single entry point for all code
+CLAUDE.md  README.md  ARCHITECTURE.md  CODING_PRACTICES.md  UPSTREAM.md
+.env.example  .gitignore  requirements.txt
+src/
+  core/          router SKILL.md, gates + episode state, config, script markup, YouTube auth + quota
+  channels/      channel profiles; past-pages/ = voice, art style, competitors, titles, motion rules;
+                 _templates/ = upstream's 9 channel-type templates
+  research/      daily snapshot crawler, upstream YouTube API scripts, analytics references
+  ideas/         title ideas, /pick, length and pace menu
+  script/        researcher / outliner / writer / reviewer roles, script_stats.py, retention guides
+  audio/         TTS (edge, Gemini API, manual), sentence alignment, loudness envelope
+  storyboard/    beats + beat table generator, beat builder kit, full example builder
+  video/         Remotion 4 engine, chunked render, mix, QA checklist, range re-render
+  publish/       metadata, SEO and thumbnail guides, private uploader, OAuth token helper
+  growth/        /audit, /strategy, /calendar, /monetize (upstream channel-growth skills)
+  shorts/        /shorts, /repurpose (secondary format)
+  compare/       /compare-video, /compare-channel, /compare-channel-strats
+  _unused/       upstream install scripts only
 ```
+
+See [ARCHITECTURE.md](ARCHITECTURE.md) for how the pieces fit and [CODING_PRACTICES.md](CODING_PRACTICES.md)
+for how to add to them.
 
 Each feature folder holds its own `SKILL.md` (what Claude does), its code, and its references.
 
@@ -141,14 +150,14 @@ python pp.py setup                 # npm install for the engine, copy channel ar
 - **Voice:** default is the manual voice gate (you voice `narration_chunks.md` in AI Studio with Puck and
   send back the file). edge works with no key; worker needs `TTS_API_KEY` and Cloudflare credits. Gemini needs `GEMINI_API_KEY`. For Gemini audio, `pip install
   faster-whisper` gives exact sentence timings; without it, timings are approximate.
-- **YouTube upload (later scope):** run `python publish/get_token.py client_secret.json` once on your own
+- **YouTube upload (later scope):** run `python src/publish/get_token.py client_secret.json` once on your own
   computer and put `YT_CLIENT_ID`, `YT_CLIENT_SECRET`, `YT_REFRESH_TOKEN` in `.env`.
 - **Daily report:** schedule a fresh Claude session at 9 AM (channel time zone) that runs just `/report`.
 
 ## Using it for another channel
 
-Copy `channels/past-pages/` to `channels/<new>/`, edit it, and set `PP_CHANNEL=<new>`. See
-`channels/README.md`. Everything up to the storyboard is channel-agnostic; the Remotion engine is drawn
+Copy `src/channels/past-pages/` to `src/channels/<new>/`, edit it, and set `PP_CHANNEL=<new>`. See
+`src/channels/README.md`. Everything up to the storyboard is channel-agnostic; the Remotion engine is drawn
 in the Past Pages papercraft style, so a different look needs its own rig and sets.
 
 ## Status
