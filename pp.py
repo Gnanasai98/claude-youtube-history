@@ -10,7 +10,7 @@ Each slash command in .claude/commands/ calls one of these, then Claude writes o
   python pp.py approve [slug]                pass the current approval gate
   python pp.py stage <slug> <stage> [--note] set a stage (used by the skills)
   python pp.py stats [slug] [file]           word count + Script DNA checks (script/)
-  python pp.py audio [slug] [--provider edge|gemini|manual]   narration + timings (audio/)
+  python pp.py audio [slug] [--provider worker|edge|gemini|manual]   narration + timings (audio/)
   python pp.py chunks [slug]                 Gemini chunks for manual voicing (audio/)
   python pp.py beats [slug]                  beats.json + beat table skeleton (storyboard/)
   python pp.py render [slug] <step> [args]   video/render.sh steps (video/)
@@ -126,7 +126,7 @@ def main():
     s = sub.add_parser("approve"); s.add_argument("slug", nargs="?"); s.set_defaults(f=cmd_approve)
     s = sub.add_parser("stage"); s.add_argument("slug"); s.add_argument("stage"); s.add_argument("--note"); s.set_defaults(f=cmd_stage)
     s = sub.add_parser("stats"); s.add_argument("slug", nargs="?"); s.add_argument("file", nargs="?"); s.set_defaults(f=cmd_stats)
-    s = sub.add_parser("audio"); s.add_argument("slug", nargs="?"); s.add_argument("--provider", choices=["edge", "gemini", "manual"]); s.set_defaults(f=cmd_audio)
+    s = sub.add_parser("audio"); s.add_argument("slug", nargs="?"); s.add_argument("--provider", choices=["worker", "edge", "gemini", "manual"]); s.set_defaults(f=cmd_audio)
     s = sub.add_parser("chunks"); s.add_argument("slug", nargs="?"); s.set_defaults(f=cmd_chunks)
     s = sub.add_parser("beats"); s.add_argument("slug", nargs="?"); s.set_defaults(f=cmd_beats)
     s = sub.add_parser("render"); s.add_argument("slug"); s.add_argument("step"); s.add_argument("args", nargs="*"); s.set_defaults(f=cmd_render)
