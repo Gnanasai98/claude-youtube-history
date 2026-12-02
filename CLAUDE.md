@@ -17,6 +17,7 @@ command needs.
 | `storyboard/` | beats, beat table, episode builder | `beats.py`, `beatkit.py` | fill the table once |
 | `video/` | Remotion engine, chunked render, mix, QA, range fixes | `render.sh`, `mix.sh`, `rerender_range.sh`, `engine/` | judge one contact sheet |
 | `publish/` | metadata, thumbnail brief, private upload | `upload.py`, `get_token.py` | write metadata |
+| `compare/` | /compare-video, /compare-channel, /compare-channel-strats | `compare.py` | judge one summary, write the report |
 | `shorts/` | Shorts guides (secondary) | | |
 | `_unused/` | upstream features not used here (audit, monetize, calendar, repurpose, strategy, templates) | | |
 
