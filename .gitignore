@@ -12,12 +12,12 @@ __pycache__/
 .venv/
 
 # engine
-video/engine/node_modules/
-video/engine/out/
-video/engine/public/episodes/
-video/engine/public/art/
-video/engine/public/sfx/*
-!video/engine/public/sfx/README.md
+src/video/engine/node_modules/
+src/video/engine/out/
+src/video/engine/public/episodes/
+src/video/engine/public/art/
+src/video/engine/public/sfx/*
+!src/video/engine/public/sfx/README.md
 
 # media
 *.mp4

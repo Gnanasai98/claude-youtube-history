@@ -4,20 +4,20 @@
 Each slash command in .claude/commands/ calls one of these, then Claude writes or reviews.
 
   python pp.py setup                         install engine deps, copy channel art/sfx
-  python pp.py report                        daily data pull -> compact JSON (research/)
-  python pp.py pick "<title>" [--min 10] [--pace fast]   start an episode (ideas/)
+  python pp.py report                        daily data pull -> compact JSON (src/research/)
+  python pp.py pick "<title>" [--min 10] [--pace fast]   start an episode (src/ideas/)
   python pp.py status [slug]                 stage, what is waiting, next command
   python pp.py approve [slug]                pass the current approval gate
   python pp.py stage <slug> <stage> [--note] set a stage (used by the skills)
-  python pp.py stats [slug] [file]           word count + Script DNA checks (script/)
-  python pp.py audio [slug] [--provider worker|edge|gemini|manual]   narration + timings (audio/)
-  python pp.py chunks [slug]                 voice-over kit for the manual voice gate (audio/)
-  python pp.py beats [slug]                  beats.json + beat table skeleton (storyboard/)
-  python pp.py render [slug] <step> [args]   video/render.sh steps (video/)
-  python pp.py publish [slug] [--confirm]    upload PRIVATE (publish/)
+  python pp.py stats [slug] [file]           word count + Script DNA checks (src/script/)
+  python pp.py audio [slug] [--provider worker|edge|gemini|manual]   narration + timings (src/audio/)
+  python pp.py chunks [slug]                 voice-over kit for the manual voice gate (src/audio/)
+  python pp.py beats [slug]                  beats.json + beat table skeleton (src/storyboard/)
+  python pp.py render [slug] <step> [args]   src/video/render.sh steps (src/video/)
+  python pp.py publish [slug] [--confirm]    upload PRIVATE (src/publish/)
   python pp.py quota                         YouTube API quota used today
-  python pp.py compare video|channel|strats ...   facts for the /compare-* commands (compare/)
-  python pp.py yt channel|analytics|search|transcript|auth ...   upstream YouTube API scripts (research/)
+  python pp.py compare video|channel|strats ...   facts for the /compare-* commands (src/compare/)
+  python pp.py yt channel|analytics|search|transcript|auth ...   upstream YouTube API scripts (src/research/)
 
 [slug] defaults to the most recently touched unfinished episode.
 """
@@ -30,18 +30,19 @@ import sys
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parent
-sys.path.insert(0, str(REPO))
+SRC = REPO / "src"   # every feature folder lives here
+sys.path.insert(0, str(SRC))
 
 from core import episode  # noqa: E402
 from core.config import channel, episode_dir, workspace  # noqa: E402
 
 
 def cmd_setup(a):
-    subprocess.run(["bash", str(REPO / "video" / "render.sh"), "_", "setup"], check=True)
+    subprocess.run(["bash", str(SRC / "video" / "render.sh"), "_", "setup"], check=True)
 
 
 def cmd_report(a):
-    subprocess.run([sys.executable, str(REPO / "research" / "daily_snapshot.py")], check=True)
+    subprocess.run([sys.executable, str(SRC / "research" / "daily_snapshot.py")], check=True)
 
 
 def cmd_pick(a):
@@ -110,7 +111,7 @@ def cmd_beats(a):
 
 def cmd_render(a):
     slug = episode.resolve(a.slug)
-    subprocess.run(["bash", str(REPO / "video" / "render.sh"), slug, a.step, *a.args], check=True)
+    subprocess.run(["bash", str(SRC / "video" / "render.sh"), slug, a.step, *a.args], check=True)
 
 
 def cmd_publish(a):
@@ -119,7 +120,7 @@ def cmd_publish(a):
 
 
 def cmd_quota(a):
-    subprocess.run([sys.executable, str(REPO / "core" / "youtube" / "quota_tracker.py"), "--check"], check=True)
+    subprocess.run([sys.executable, str(SRC / "core" / "youtube" / "quota_tracker.py"), "--check"], check=True)
 
 
 def cmd_compare(a):
@@ -139,7 +140,7 @@ YT = {
 def cmd_yt(a):
     if not a.args or a.args[0] not in YT:
         sys.exit("usage: pp.py yt " + "|".join(YT) + " [args]  (see each script's --help)")
-    sys.exit(subprocess.run([sys.executable, str(REPO / YT[a.args[0]]), *a.args[1:]]).returncode)
+    sys.exit(subprocess.run([sys.executable, str(SRC / YT[a.args[0]]), *a.args[1:]]).returncode)
 
 
 def main():

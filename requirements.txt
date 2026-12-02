@@ -1,11 +1,11 @@
-# Python 3.11+ (uses tomllib). System tools: ffmpeg, ffprobe, Node 18+ (for video/engine).
+# Python 3.11+ (uses tomllib). System tools: ffmpeg, ffprobe, Node 18+ (for src/video/engine).
 edge-tts>=7.4             # audio: default voice
 certifi
-google-api-python-client  # publish + research/youtube_data
+google-api-python-client  # publish + src/research/youtube_data
 google-auth
-google-auth-oauthlib      # publish/get_token.py (run once on your own computer)
+google-auth-oauthlib      # src/publish/get_token.py (run once on your own computer)
 # optional:
-# faster-whisper          # audio/align.py exact sentence timings for Gemini/manual audio
-# youtube-transcript-api  # research/youtube_data/fetch_transcript.py
+# faster-whisper          # src/audio/align.py exact sentence timings for Gemini/manual audio
+# youtube-transcript-api  # src/research/youtube_data/fetch_transcript.py
 yt-dlp                    # compare: captions + storyboard frames (+ video on your own PC)
 Pillow                    # compare: contact sheets
