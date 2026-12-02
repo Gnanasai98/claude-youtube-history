@@ -1,6 +1,6 @@
 # Past Pages house art style
 
-This is the house art style for every Past Pages video. The engine reads its tokens from `src/Paper/style.ts`, which mirrors this file, and its rig from `src/Paper/Peasant.tsx`. If this file and the code disagree, change both together.
+This is the house art style for every Past Pages video. The engine reads its tokens from `src/video/engine/src/Paper/style.ts`, which mirrors this file, and its rig from `src/video/engine/src/Paper/Peasant.tsx`. If this file and the code disagree, change both together.
 
 - **Reference:** `character-sheet-peasant.png` in this folder.
 - **Comparison:** `sheet-vs-rig.png` shows the sheet beside the engine rig.

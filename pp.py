@@ -16,6 +16,7 @@ Each slash command in .claude/commands/ calls one of these, then Claude writes o
   python pp.py render [slug] <step> [args]   src/video/render.sh steps (src/video/)
   python pp.py publish [slug] [--confirm]    upload PRIVATE (src/publish/)
   python pp.py quota                         YouTube API quota used today
+  python pp.py docs                          check docs: rule IDs, copied lines, links, file sizes
   python pp.py compare video|channel|strats ...   facts for the /compare-* commands (src/compare/)
   python pp.py yt channel|analytics|search|transcript|auth ...   upstream YouTube API scripts (src/research/)
 
@@ -119,6 +120,10 @@ def cmd_publish(a):
     print(json.dumps(upload(episode.resolve(a.slug), a.confirm)))
 
 
+def cmd_docs(a):
+    sys.exit(subprocess.run([sys.executable, str(SRC / "core" / "docs_check.py"), "--root", str(REPO)]).returncode)
+
+
 def cmd_quota(a):
     subprocess.run([sys.executable, str(SRC / "core" / "youtube" / "quota_tracker.py"), "--check"], check=True)
 
@@ -159,6 +164,7 @@ def main():
     s = sub.add_parser("render"); s.add_argument("slug"); s.add_argument("step"); s.add_argument("args", nargs="*"); s.set_defaults(f=cmd_render)
     s = sub.add_parser("publish"); s.add_argument("slug", nargs="?"); s.add_argument("--confirm", action="store_true"); s.set_defaults(f=cmd_publish)
     sub.add_parser("quota").set_defaults(f=cmd_quota)
+    sub.add_parser("docs").set_defaults(f=cmd_docs)
     s = sub.add_parser("compare", add_help=False); s.add_argument("args", nargs=argparse.REMAINDER); s.set_defaults(f=cmd_compare)
     s = sub.add_parser("yt", add_help=False); s.add_argument("args", nargs=argparse.REMAINDER); s.set_defaults(f=cmd_yt)
     a = p.parse_args()
