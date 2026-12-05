@@ -119,7 +119,7 @@ const RigActor: React.FC<{ a: WActor; t: number; pal: Pal; i: number; yaw: numbe
 };
 
 // ---------- props ----------
-const PropArt: Record<string, (s: number, t: number) => { w: number; h: number; el: React.ReactNode; flat?: boolean }> = {
+export const PropArt: Record<string, (s: number, t: number) => { w: number; h: number; el: React.ReactNode; flat?: boolean }> = {
   stone: (s) => ({ w: 120 * s, h: 170 * s, el: svg(120 * s, 170 * s, <g transform={`scale(${s})`}><path d="M 8 170 L 8 50 Q 60 -10 112 50 L 112 170 Z" fill="#8A8290" stroke={INK} strokeWidth={5} /><path d="M 8 170 L 8 50 Q 30 22 60 18 L 60 170 Z" fill="#9C94A2" /><path d="M 35 80 L 85 80 M 35 104 L 85 104" stroke="#5E5666" strokeWidth={6} /></g>) }),
   cross: (s) => ({ w: 110 * s, h: 200 * s, el: svg(110 * s, 200 * s, <g transform={`scale(${s})`}><rect x={44} y={10} width={22} height={190} fill="#7A6A5A" stroke={INK} strokeWidth={5} /><rect x={10} y={50} width={90} height={22} fill="#7A6A5A" stroke={INK} strokeWidth={5} /></g>) }),
   sack: (s) => ({ w: 150 * s, h: 170 * s, el: svg(150 * s, 170 * s, <g transform={`scale(${s})`}><path d="M 8 170 Q -6 60 40 24 L 56 6 L 94 6 L 110 24 Q 156 60 142 170 Z" fill="#DCCCA8" stroke={INK} strokeWidth={5} /><path d="M 56 10 Q 75 26 94 10" stroke={INK} strokeWidth={6} fill="none" /><text x={75} y={112} fontFamily="Special Elite, monospace" fontSize={30} textAnchor="middle" fill={INK}>LIME</text></g>) }),
