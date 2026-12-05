@@ -18,8 +18,8 @@ Upstream's packaging skills, usable at any stage (no upload, no stage change). R
 - `/seo`: `references/seo.md` + `seo-playbook.md` -> `scripts/<slug>/seo.md` (keywords, title options).
 - `/metadata`: step 1 above -> `scripts/<slug>/metadata.json` plus the pre-publish checklist from
   `references/metadata.md` in `scripts/<slug>/metadata_checklist.md`.
-- `/thumbnail`: step 2 above -> `scripts/<slug>/thumbnail_brief.md`, drawn in `art/ART_STYLE.md`
-  (papercraft, warm rim light, red wax seal for dates). 2-3 concepts, one recommended.
+- `/thumbnail`: step 2 above -> `scripts/<slug>/thumbnail_brief.md`, in the thumbnail style of
+  `art/ART_STYLE.md` §6 (dark gothic illustration, not the video's style). 2-3 concepts, one recommended.
 For a title that is not an episode yet, write to `$PP_WORKSPACE/growth/<date>-<command>.md`.
 Send the path and a 3-line summary. Stop. `/publish` reuses these files if they exist.
 

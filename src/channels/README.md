@@ -15,6 +15,6 @@ src/channels/<name>/
 ## Reusing the pipeline for another channel
 1. `cp -r src/channels/past-pages src/channels/<new>`, then edit every file (start with `channel.toml`).
 2. Set `PP_CHANNEL=<new>` and a separate `PP_WORKSPACE` in `.env`.
-3. The Remotion engine (`src/video/engine/`) is drawn in the Past Pages papercraft style. A channel with a
-   different look needs its own rig, sets and `src/video/engine/src/Paper/style.ts` tokens; everything before the
+3. The Remotion engine (`src/video/engine/`) is drawn in the Past Pages style (`art/ART_STYLE.md`). A channel
+   with a different look needs its own rig, cast file and scene palettes; everything before the
    storyboard stage works unchanged.

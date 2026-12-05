@@ -4,7 +4,7 @@ A low-cost, semi-to-fully automated pipeline for **long-form history YouTube vid
 Claude Code. It goes from a daily channel report to a rendered MP4 (and optionally a **private**
 upload), stopping for your approval after every stage.
 
-Built for the *Past Pages* channel (papercraft, 8-12 minute weird-and-dark history videos) but
+Built for the *Past Pages* channel (2.5D cartoon worlds, 8-12 minute weird-and-dark history videos) but
 reusable for any channel by swapping one folder: `src/channels/<name>/`.
 
 Forked from [AgriciDaniel/claude-youtube](https://github.com/AgriciDaniel/claude-youtube) (MIT). All 14 of its
@@ -159,7 +159,7 @@ python pp.py setup                 # npm install for the engine, copy channel ar
 
 Copy `src/channels/past-pages/` to `src/channels/<new>/`, edit it, and set `PP_CHANNEL=<new>`. See
 `src/channels/README.md`. Everything up to the storyboard is channel-agnostic; the Remotion engine is drawn
-in the Past Pages papercraft style, so a different look needs its own rig and sets.
+in the Past Pages style (`art/ART_STYLE.md`), so a different look needs its own rig and sets.
 
 ## Status
 

@@ -4,7 +4,7 @@ import { ART } from "./style";
 // House character rig, matched to the approved character sheet.
 // Layers: back hair, cape (sways), boots/legs, shorts, tunic, cowl, strap+satchel, belt, arms (rotate at shoulders),
 // head: ears, face, eyes (blink), brows, mouth, hair (front). Origin = between the feet, 1 unit ~ 1px at height 820.
-export type Expr = "neutral" | "angry" | "shocked" | "smug" | "happy" | "sad" | "disgusted";
+export type Expr = "neutral" | "angry" | "shocked" | "smug" | "happy" | "sad" | "disgusted" | "asleep";
 
 export type PeasantLook = {
   skin: string; skinShade: string; hair: string; hairMid: string;
@@ -14,9 +14,9 @@ export type PeasantLook = {
   hat?: Hat; hatColor?: string; hatBand?: string;
   collar?: "ruff" | "bowtie" | "tie" | "clerical";
   mustache?: boolean; beard?: boolean; facialHair?: string;
-  skirt?: string; apron?: string; noCape?: boolean; noSatchel?: boolean; glasses?: boolean; gaunt?: boolean;
+  skirt?: string; apron?: string; crossbelts?: string; noCape?: boolean; noSatchel?: boolean; glasses?: boolean; gaunt?: boolean;
 };
-export type Hat = "bonnet" | "pith" | "kepi" | "tophat" | "turban" | "scarf" | "skullcap" | "brim" | "slouch" | "cap" | "ushanka" | "peaked";
+export type Hat = "bonnet" | "pith" | "kepi" | "tophat" | "turban" | "scarf" | "skullcap" | "brim" | "slouch" | "cap" | "ushanka" | "peaked" | "tricorn" | "coif";
 
 export const PEASANT: PeasantLook = {
   skin: ART.skin, skinShade: ART.skinShade, hair: ART.dark, hairMid: ART.hairMid,
@@ -76,6 +76,9 @@ const Arm: React.FC<{ x: number; side: 1 | -1; raise: number; look: PeasantLook;
 const EYE_Y = -594;
 const Eye: React.FC<{ cx: number; expr: Expr; blink: number; lookX: number; look: PeasantLook; left: boolean }> = ({ cx, expr, blink, lookX, look, left }) => {
   const uid = React.useId().replace(/:/g, "");
+  if (expr === "asleep") {
+    return <path d={`M ${cx - 28} ${EYE_Y + 4} Q ${cx} ${EYE_Y + 22} ${cx + 28} ${EYE_Y + 4}`} stroke={ART.pupil} strokeWidth={7} fill="none" strokeLinecap="round" />;
+  }
   if (expr === "happy") {
     return <path d={`M ${cx - 26} ${EYE_Y + 10} Q ${cx} ${EYE_Y - 26} ${cx + 26} ${EYE_Y + 10}`} stroke={ART.pupil} strokeWidth={8} fill="none" strokeLinecap="round" />;
   }
@@ -122,6 +125,7 @@ const BROWS: Record<Expr, [BrowPts, BrowPts?]> = {
   sad: [[-82, -640, -52, -646, -18, -664]],
   disgusted: [[-80, -654, -50, -644, -16, -638], [18, -662, 52, -680, 84, -658]],
   happy: [[-78, -652, -50, -674, -20, -656]],
+  asleep: [[-80, -640, -50, -648, -18, -642]],
 };
 const Brows: React.FC<{ expr: Expr }> = ({ expr }) => {
   const [l, r0] = BROWS[expr] ?? BROWS.neutral;
@@ -223,6 +227,18 @@ const HatArt: React.FC<{ kind: Hat; color: string; band: string }> = ({ kind, co
         <path d="M -140 -560 L -150 -700 C -140 -810 -70 -840 0 -840 C 70 -840 140 -810 150 -700 L 140 -560 L 108 -566 L 110 -680 Q 0 -716 -110 -680 L -108 -566 Z" fill={color} {...st} />
         <path d="M -124 -700 Q 0 -748 124 -700 L 126 -670 Q 0 -716 -126 -670 Z" fill={band} {...st} />
       </g>;
+    case "tricorn": // Georgian three-cornered hat
+      return <g>
+        <path d="M -104 -690 C -110 -790 -50 -820 0 -820 C 50 -820 110 -790 104 -690 Z" fill={color} {...st} />
+        <path d="M -190 -700 Q -150 -760 -100 -730 Q 0 -790 100 -730 Q 150 -760 190 -700 Q 100 -650 0 -676 Q -100 -650 -190 -700 Z" fill={color} {...st} />
+        <path d="M -186 -702 Q -100 -662 0 -686 Q 100 -662 186 -702" stroke={band} strokeWidth={8} fill="none" />
+        <circle cx={-70} cy={-716} r={14} fill={band} {...st} />
+      </g>;
+    case "coif": // white linen cap for women, framing the face
+      return <g>
+        <path d="M -138 -560 C -158 -720 -110 -832 0 -836 C 110 -832 158 -720 138 -560 L 116 -566 C 124 -690 84 -748 0 -750 C -84 -748 -124 -690 -116 -566 Z" fill={color} {...st} />
+        <path d="M -120 -700 Q 0 -760 120 -700" stroke={band} strokeWidth={6} fill="none" opacity={0.6} />
+      </g>;
     case "peaked": // officer's peaked cap
       return <g>
         <path d="M -118 -700 C -130 -770 -70 -800 0 -800 C 70 -800 130 -770 118 -700 Z" fill={color} {...st} />
@@ -265,7 +281,7 @@ export const Peasant: React.FC<Props> = ({
     <svg viewBox="-200 -815 400 825" style={{ height, width: (height * 400) / 825, overflow: "visible",
       filter: glow ? ART.rimCss : "drop-shadow(5px 7px 0 rgba(20,10,5,0.3))", ...style }}>
       {/* back hair */}
-      <ellipse cx={0} cy={-650} rx={122} ry={100} fill={lk.hair} {...st} opacity={lk.hat && ["scarf", "bonnet", "turban", "ushanka"].includes(lk.hat) ? 0 : 1} />
+      <ellipse cx={0} cy={-650} rx={122} ry={100} fill={lk.hair} {...st} opacity={lk.hat && ["scarf", "bonnet", "turban", "ushanka", "coif"].includes(lk.hat) ? 0 : 1} />
       {/* cape (behind body) */}
       <g opacity={lk.noCape ? 0 : 1} transform={`translate(0 -470) skewX(${cape * 5}) translate(0 470)`}>
         <path d="M -84 -480 C -140 -420 -178 -270 -190 -118 L -168 -134 L -160 -96 L -134 -126 L -116 -100 L -96 -134 L 60 -134 L 92 -104 L 104 -138 L 128 -112 L 140 -150 L 150 -140 C 146 -280 128 -410 84 -480 Z" fill={lk.cape} {...st} />
@@ -324,6 +340,7 @@ export const Peasant: React.FC<Props> = ({
       <path d="M 40 -474 L 32 -432 L 48 -440 L 58 -428 L 60 -470 Z" fill={lk.cape} {...st} />
       <circle cx={48} cy={-478} r={14} fill={lk.cape} {...st} />
       </g>
+      {lk.crossbelts ? <g><path d="M -84 -470 L 84 -230 L 84 -196 L -84 -436 Z" fill={lk.crossbelts} {...st} /><path d="M 84 -470 L -84 -230 L -84 -196 L 84 -436 Z" fill={lk.crossbelts} {...st} /><circle cx={0} cy={-334} r={16} fill={ART.brass} {...st} /></g> : null}
       {lk.collar ? <Collar kind={lk.collar} /> : null}
       {/* arms */}
       <Arm x={-94} side={-1} raise={armL} look={lk} />
@@ -353,14 +370,14 @@ export const Peasant: React.FC<Props> = ({
         {lk.mustache ? <path d="M -46 -548 Q -24 -566 0 -552 Q 24 -566 46 -548 Q 30 -540 0 -544 Q -30 -540 -46 -548 Z" fill={lk.facialHair ?? lk.hair} stroke={L} strokeWidth={3} strokeLinejoin="round" /> : null}
         {lk.glasses ? <g fill="none" stroke={L} strokeWidth={5}><circle cx={-46} cy={-596} r={36} /><circle cx={46} cy={-596} r={36} /><path d="M -10 -600 Q 0 -608 10 -600" /></g> : null}
         {/* front hair */}
-        {lk.hat && ["scarf", "bonnet", "turban", "ushanka"].includes(lk.hat) ? (
+        {lk.hat && ["scarf", "bonnet", "turban", "ushanka", "coif"].includes(lk.hat) ? (
           <path d="M -98 -640 Q -60 -690 0 -676 Q 60 -690 98 -640 Q 60 -660 0 -650 Q -60 -660 -98 -640 Z" fill={lk.hair} {...st} />
         ) : (<>
         <path d={spiky(HAIR)} fill={lk.hair} {...st} />
         {HAIR_STRANDS.map((d, i) => <path key={i} d={d} stroke={lk.hairMid} strokeWidth={9} fill="none" strokeLinecap="round" />)}
         </>)}
         <path d="M -150 -662 Q -130 -700 -164 -726 M -120 -780 Q -96 -770 -60 -762 M -38 -804 Q -24 -786 -4 -768 M 40 -796 Q 50 -782 58 -762 M 124 -774 Q 112 -752 104 -730"
-          stroke={ART.hairRim} strokeWidth={3} fill="none" strokeLinecap="round" opacity={glow && !(lk.hat && ["scarf", "bonnet", "turban", "ushanka"].includes(lk.hat)) ? 0.9 : 0} />
+          stroke={ART.hairRim} strokeWidth={3} fill="none" strokeLinecap="round" opacity={glow && !(lk.hat && ["scarf", "bonnet", "turban", "ushanka", "coif"].includes(lk.hat)) ? 0.9 : 0} />
         <Brows expr={expr} />
         {lk.helmet ? (
           <g>
