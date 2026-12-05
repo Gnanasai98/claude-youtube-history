@@ -22,7 +22,7 @@ channel_type = "education"           # template in src/channels/_templates/<type
 style_guide = "style_guide.md"
 style_refs = "style_refs"
 art_style = "art/ART_STYLE.md"
-character_sheet = "art/character-sheet-peasant.png"
+character_sheet = "art/character-sheet-georgian.pdf"
 title_patterns = "title_patterns.md"
 video_rules = "video_rules.md"
 

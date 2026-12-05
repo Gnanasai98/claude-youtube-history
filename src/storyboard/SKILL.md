@@ -6,8 +6,8 @@ Read the channel's `video_rules.md` (shot vocabulary, on-screen text, rhythm, ca
 1. `python pp.py beats <slug>` -> `beats.json` (one beat per sentence, with chapter, times, scene and
    stamp hints), `beat_table.md` (empty columns), `build_episode.py` (template).
 2. **Cast:** list recurring characters, extras and the hero object. Add any missing look as one line in
-   `src/video/engine/src/Paper/siegeCast.ts`. Render the cast sheet only if looks were added
-   (`npx remotion still ... SiegeCastSheet`).
+   `src/video/engine/src/Paper/sheetCast.ts`, from the owner's character sheet. Render the cast sheet only if
+   looks were added (`npx remotion still ... RigSheet`).
 3. **Fill the beat table in ONE pass** (shot, set, cast, prop, text, build, effect, camera, transition),
    following `video_rules.md`. Reuse existing sets by name; draw a new set only when none fits (<15 lines).
 4. **Write `build_episode.py` in ONE edit** from the table: one `bt()` / `card()` / `chap()` / `skit()` line
