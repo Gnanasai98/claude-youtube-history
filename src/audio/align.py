@@ -86,7 +86,12 @@ def align_whisper(wav: Path, sents: list[str]) -> list[dict] | None:
         return None
     import os
     model = WhisperModel(os.environ.get("PP_WHISPER_MODEL", "base.en"), device="cpu", compute_type="int8")
-    segs, _ = model.transcribe(str(wav), word_timestamps=True)
+    # decode with ffmpeg ourselves: avoids PyAV version clashes inside faster-whisper
+    import numpy as np
+    pcm = subprocess.run(["ffmpeg", "-v", "error", "-i", str(wav), "-ac", "1", "-ar", "16000", "-f", "s16le", "-"],
+                         capture_output=True, check=True).stdout
+    audio = np.frombuffer(pcm, np.int16).astype(np.float32) / 32768.0
+    segs, _ = model.transcribe(audio, word_timestamps=True)
     asr = [{"start": w.start, "end": w.end, "text": w.word} for s in segs for w in s.words]
     return match_words(sents, asr, _duration(wav))
 

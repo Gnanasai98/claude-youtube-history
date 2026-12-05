@@ -10,7 +10,8 @@ import { SETS, LOOK } from "./SiegeBoard";
 import { HeroShoe } from "./SiegeCastSheet";
 import { SETS2 } from "./SiegeSets";
 import { SETS3 } from "./SiegeSets2";
-const ALLSETS = { ...SETS2, ...SETS3 };
+import { SETS4 } from "./HangedSets";
+const ALLSETS = { ...SETS2, ...SETS3, ...SETS4 };
 
 const FPS = 30;
 const clamp = { extrapolateLeft: "clamp", extrapolateRight: "clamp" } as const;

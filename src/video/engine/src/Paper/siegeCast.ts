@@ -19,6 +19,15 @@ export const SIEGE_LEADS: { id: string; name: string; tag: string; look: Peasant
   { id: "lery", name: "Jean de Léry", tag: "#3 Sancerre · 1573", look: { ...PEASANT, ...plain, tunic: BLACK, tunicShade: BLACK_SH, skirt: BLACK, hat: "skullcap", hatColor: "#2A1C16", beard: true, collar: "clerical", hair: "#5A4636" } },
   { id: "lestoile", name: "Pierre de L'Estoile", tag: "#2 Paris · 1590", look: { ...PEASANT, ...plain, tunic: "#5A2E22", tunicShade: "#44221A", shorts: "#3A2A22", hat: "slouch", hatColor: "#2E2220", hatBand: "#8B2012", beard: true, collar: "ruff" } },
   { id: "percy", name: "George Percy", tag: "#1 Jamestown · 1609", look: { ...PEASANT, ...plain, tunic: "#8B2012", tunicShade: "#661408", shorts: "#4E2B18", hat: "slouch", hatColor: "#4E2B18", hatBand: "#E9A85A", mustache: true, beard: true, collar: "ruff", gaunt: true } },
+  // ---- "What Really Happened to Hanged Criminals' Bodies" (Georgian pack, owner's sheet Dec 2026) ----
+  { id: "dunk", name: "Thomas Dunk", tag: "cold open · corpse", look: { ...PEASANT, ...plain, skin: "#B9BDB4", skinShade: "#9A9E96", tunic: "#A8302A", tunicShade: "#84221E", shorts: "#E6D6B0", crossbelts: "#F2EADA" } },
+  { id: "redcoat", name: "Soldier friend", tag: "cold open", look: { ...PEASANT, ...plain, tunic: "#A8302A", tunicShade: "#84221E", shorts: "#E6D6B0", crossbelts: "#F2EADA", hat: "tricorn", hatColor: "#2A1C16", hatBand: "#E6D6B0" } },
+  { id: "surgeonsman", name: "Surgeons' man", tag: "No. 7", look: { ...PEASANT, ...plain, tunic: "#6E4A30", tunicShade: "#553722", shorts: "#4E3420", hat: "tricorn", hatColor: "#4E3420", hatBand: "#3A2418" } },
+  { id: "mother", name: "Grieving mother", tag: "No. 7", look: { ...PEASANT, ...plain, tunic: "#7C8478", tunicShade: "#62695F", skirt: "#5E6458", apron: "#E8DCC4", hat: "coif", hatColor: "#F2EADA", hatBand: "#C9B89A" } },
+  { id: "richardson", name: "Samuel Richardson", tag: "No. 7 · 1740", look: { ...PEASANT, ...plain, tunic: "#7A5236", tunicShade: "#5E3E28", shorts: "#5E3E28", collar: "tie", hair: "#D8D2C6", hairMid: "#B8B2A6" } },
+  { id: "hangman", name: "Tyburn hangman", tag: "No. 7", look: { ...PEASANT, ...plain, tunic: "#2E2422", tunicShade: "#1E1614", shorts: "#2E2422", hat: "tricorn", hatColor: "#1E1614", hatBand: "#6A5232" } },
+  { id: "ned", name: "Ned", tag: "onlooker · asks", look: { ...PEASANT, ...plain, tunic: "#8E8468", tunicShade: "#726A52", shorts: "#5A4A36", hat: "cap", hatColor: "#6A5A44", hatBand: "#4E4030" } },
+  { id: "moll", name: "Moll", tag: "onlooker · punchline", look: { ...PEASANT, ...plain, tunic: "#8B2E22", tunicShade: "#6A2018", skirt: "#6A2018", apron: "#F2EADA", hat: "coif", hatColor: "#F2EADA", hatBand: "#C9B89A" } },
 ];
 
 export const SIEGE_EXTRAS: { name: string; tag: string; look: PeasantLook }[] = [
