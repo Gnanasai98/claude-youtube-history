@@ -10,6 +10,7 @@ import { SiegeEpisode, siegeFrames } from "./Paper/SiegeEpisode";
 import { WorldEpisode, worldFrames } from "./Paper/World";
 import { RigSheet } from "./Paper/RigSheet";
 import { Thumbnail } from "./Paper/Thumbnail";
+import { FlyTest, FLY_TEST_FRAMES } from "./Paper/FlyTest";
 import type { Episode } from "./Episode/types";
 
 // Both compositions take an episode JSON as props (pipeline passes --props=...).
@@ -36,6 +37,7 @@ export const RemotionRoot: React.FC = () => (
     <Composition id="Thumbnail" component={Thumbnail as any} fps={30} width={1920} height={1080} durationInFrames={1} defaultProps={{ c: 1 }} />
     <Composition id="FaceTest" component={FaceTest as any} fps={30} width={2160} height={1080} durationInFrames={1} defaultProps={{ id: "peasant" }} />
     <Composition id="SiegeCastSheet" component={SiegeCastSheet} fps={30} width={2560} height={1600} durationInFrames={1} />
+    <Composition id="FlyTest" component={FlyTest} fps={30} width={1920} height={1080} durationInFrames={FLY_TEST_FRAMES} />
     <Composition id="SheetCompare" component={SheetCompare} fps={30} width={1920} height={1080} durationInFrames={1} />
   </>
 );
