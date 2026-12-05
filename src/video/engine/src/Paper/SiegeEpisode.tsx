@@ -1,7 +1,8 @@
 // Siege episode player. Everything on screen comes from the editable episode JSON
 // (automation/scripts/siege-food/episode.json). Change a beat there and re-render only its time range.
 import React from "react";
-import { AbsoluteFill, Easing, Sequence, interpolate, random, spring, useCurrentFrame } from "remotion";
+import { AbsoluteFill, Easing, Img, Sequence, interpolate, random, spring, staticFile, useCurrentFrame } from "remotion";
+import { SPRITES } from "./castSprites";
 import { serif, typewriter } from "../PastPages/theme";
 import { Peasant, Expr, PEASANT } from "./Peasant";
 import { ART } from "./style";
@@ -130,6 +131,18 @@ const ActorView: React.FC<{ a: Actor; t: number; g: number; env?: number[]; i: n
     rot += Math.sin(g / 7) * 2.5;
   }
   if (chew) { sy += Math.sin(g / 2) * 0.01; }
+  // characters cut from the owner's character sheet (public/cast/<id>.png) are drawn as sprites
+  const asp = (SPRITES as Record<string, number>)[a.id];
+  if (asp) {
+    const sh = h * 1.05, sw = sh * asp;
+    if (talking) { sy += Math.abs(Math.sin(g / 3)) * 0.025; sx -= Math.abs(Math.sin(g / 3)) * 0.012; }
+    return (
+      <div style={{ position: "absolute", left: a.x * 1920 - sw / 2 + dx, top: (a.y ?? 0.95) * 1080 - sh + dy, width: sw, height: sh,
+        transform: `${a.flip ? "scaleX(-1)" : ""} rotate(${rot}deg) scale(${sx}, ${sy})`, transformOrigin: "50% 100%", filter: "drop-shadow(0 0 14px rgba(253,194,101,0.35))" }}>
+        <Img src={staticFile(`cast/${a.id}.png`)} style={{ width: "100%", height: "100%" }} />
+      </div>
+    );
+  }
   return (
     <div style={{ position: "absolute", left: a.x * 1920 - 150 * s + dx, top: (a.y ?? 0.93) * 1080 - h + dy,
       transform: `${a.flip ? "scaleX(-1)" : ""} rotate(${rot}deg) scale(${sx}, ${sy})`, transformOrigin: "50% 100%" }}>
