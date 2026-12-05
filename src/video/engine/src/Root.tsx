@@ -7,6 +7,7 @@ import { SiegeCastSheet } from "./Paper/SiegeCastSheet";
 import { SiegeBoard } from "./Paper/SiegeBoard";
 import { FaceTest } from "./Paper/FaceTest";
 import { SiegeEpisode, siegeFrames } from "./Paper/SiegeEpisode";
+import { WorldEpisode, worldFrames } from "./Paper/World";
 import type { Episode } from "./Episode/types";
 
 // Both compositions take an episode JSON as props (pipeline passes --props=...).
@@ -27,6 +28,8 @@ export const RemotionRoot: React.FC = () => (
       defaultProps={{ frames: [] }} calculateMetadata={({ props }) => ({ durationInFrames: Math.max(1, (props as any).frames.length) })} />
     <Composition id="SiegeEpisode" component={SiegeEpisode as any} fps={30} width={1920} height={1080} durationInFrames={30}
       defaultProps={{ beats: [] }} calculateMetadata={({ props }) => ({ durationInFrames: (props as any).beats.length ? siegeFrames(props as any) : 30 })} />
+    <Composition id="WorldEpisode" component={WorldEpisode as any} fps={30} width={1920} height={1080} durationInFrames={30}
+      defaultProps={{ beats: [] }} calculateMetadata={({ props }) => ({ durationInFrames: (props as any).beats.length ? worldFrames(props as any) : 30 })} />
     <Composition id="FaceTest" component={FaceTest as any} fps={30} width={2160} height={1080} durationInFrames={1} defaultProps={{ id: "peasant" }} />
     <Composition id="SiegeCastSheet" component={SiegeCastSheet} fps={30} width={2560} height={1600} durationInFrames={1} />
     <Composition id="SheetCompare" component={SheetCompare} fps={30} width={1920} height={1080} durationInFrames={1} />
