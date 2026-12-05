@@ -246,7 +246,7 @@ const BeatView: React.FC<{ b: WBeat; dur: number }> = ({ b, dur }) => {
       <AbsoluteFill style={{ perspective: P, perspectiveOrigin: "50% 50%" }}>
         <div style={{ position: "absolute", left: 960, top: 540, transformStyle: "preserve-3d",
           transform: `translateZ(${P}px) rotateX(${-c.pitch}deg) rotateY(${c.yaw}deg) translate3d(${-c.x}px, ${c.y}px, ${-c.z}px)` }}>
-          <FloorQuad x={0} z={-3200} w={12000} d={7600}><div style={{ width: "100%", height: "100%", background: `radial-gradient(ellipse at 50% 75%, ${pal.floor} 0%, ${pal.floorDark} 70%)` }}>
+          <FloorQuad x={0} z={-2000} w={14000} d={10000}><div style={{ width: "100%", height: "100%", background: `radial-gradient(ellipse at 50% 75%, ${pal.floor} 0%, ${pal.floorDark} 70%)` }}>
             {Array.from({ length: 70 }, (_, i) => <div key={i} style={{ position: "absolute", left: random(`fx${i}`) * 12000, top: random(`fy${i}`) * 9000, width: 80 + random(`fw${i}`) * 220, height: 40 + random(`fh${i}`) * 90, borderRadius: "50%", background: "rgba(0,0,0,0.12)" }} />)}
           </div></FloorQuad>
           {/* warm pool of light on the floor */}
