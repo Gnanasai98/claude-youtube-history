@@ -264,7 +264,7 @@ const BeatView: React.FC<{ b: WBeat; dur: number }> = ({ b, dur }) => {
       <AbsoluteFill style={{ background: "radial-gradient(ellipse at 50% 55%, rgba(0,0,0,0) 55%, rgba(0,0,0,0.55) 100%)" }} />
       {b.title ? <AbsoluteFill style={{ justifyContent: "center", alignItems: "center", flexDirection: "column" }}>
         <div style={{ fontFamily: serif, fontSize: 70, color: "#E0702A", textShadow: "0 5px 0 #6A2A10", opacity: interpolate(t, [(b.title.at ?? 0), (b.title.at ?? 0) + 0.25], [0, 1], clamp) }}>{b.title.top}</div>
-        <div style={{ fontFamily: serif, fontWeight: 900, fontSize: 170, color: "#E0702A", letterSpacing: 4, WebkitTextStroke: "4px #5A2410",
+        <div style={{ fontFamily: serif, fontWeight: 900, fontSize: Math.min(170, 2600 / Math.max(1, b.title.main.length)), whiteSpace: "nowrap", color: "#E0702A", letterSpacing: 4, WebkitTextStroke: "4px #5A2410",
           textShadow: "0 4px 0 #A8441A, 0 8px 0 #8A3414, 0 12px 0 #6A2A10, 0 18px 30px rgba(0,0,0,0.6)",
           transform: `scale(${interpolate(t, [(b.title.at ?? 0) + 0.1, (b.title.at ?? 0) + 0.4], [1.4, 1], { ...clamp, easing: Easing.out(Easing.back(2)) })})`,
           opacity: interpolate(t, [(b.title.at ?? 0) + 0.1, (b.title.at ?? 0) + 0.3], [0, 1], clamp) }}>{b.title.main}</div></AbsoluteFill> : null}
