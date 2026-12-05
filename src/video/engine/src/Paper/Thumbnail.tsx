@@ -127,4 +127,72 @@ const C3: React.FC = () => (
   </AbsoluteFill>
 );
 
-export const Thumbnail: React.FC<{ c: number }> = ({ c }) => (c === 2 ? <C2 /> : c === 3 ? <C3 /> : <C1 />);
+
+const RedFig: React.FC<Fig & { glow: string }> = ({ glow, ...f }) => {
+  const w = (f.h * 600) / 1230;
+  return (
+    <div style={{ position: "absolute", left: f.x - w / 2, top: f.feet - f.h, width: w, height: f.h, transformOrigin: "50% 100%", transform: `rotate(${f.rot ?? 0}deg)`,
+      filter: `drop-shadow(-6px 0 0 ${glow}) drop-shadow(0 0 30px ${glow}) brightness(0.92)` }}>
+      <SheetRig look={f.look} pose={{ t: 0, blink: 0, ...f.pose }} height={f.h} flip={f.flip} />
+    </div>
+  );
+};
+const C4: React.FC = () => (
+  <AbsoluteFill style={{ background: "radial-gradient(circle at 17% 24%, #7A1410 0%, #3A0A08 24%, #12060A 55%, #050305 100%)" }}>
+    {/* blood moon */}
+    <div style={{ position: "absolute", left: 90, top: 50, width: 400, height: 400, borderRadius: "50%",
+      background: "radial-gradient(circle at 40% 38%, #FF5A3C 0%, #C21E14 45%, #6E0A08 100%)", boxShadow: "0 0 120px 40px rgba(220,40,20,0.45)" }} />
+    {[[150, 170, 60], [330, 300, 44], [240, 360, 30]].map(([x, y, r], i) => <div key={i} style={{ position: "absolute", left: x, top: y, width: r, height: r, borderRadius: "50%", background: "rgba(90,8,6,0.45)" }} />)}
+    {/* storm cloud bands */}
+    <svg style={{ position: "absolute", left: 0, top: 0 }} width={1920} height={1080}>
+      <path d="M -50 300 Q 200 240 420 300 Q 600 250 820 310 L 820 360 Q 500 330 -50 380 Z" fill="#12060A" opacity={0.85} />
+      <path d="M -50 120 Q 260 80 520 140 L 520 170 Q 260 130 -50 170 Z" fill="#12060A" opacity={0.7} />
+    </svg>
+    {/* gallows silhouette with empty noose */}
+    <svg style={{ position: "absolute", left: 0, top: 0 }} width={1920} height={1080}>
+      <g fill="#050305">
+        <rect x={250} y={150} width={46} height={930} /><rect x={150} y={150} width={420} height={40} />
+        <path d="M 296 260 L 400 190 L 412 204 L 306 280 Z" />
+        <rect x={0} y={960} width={760} height={120} /><path d="M 120 960 L 200 860 L 220 870 L 150 960 Z" />
+      </g>
+      <line x1={520} y1={190} x2={520} y2={330} stroke="#C9A06A" strokeWidth={9} />
+      <ellipse cx={520} cy={372} rx={30} ry={44} fill="none" stroke="#C9A06A" strokeWidth={9} />
+      {[0, 1, 2].map((i) => <rect key={i} x={506} y={318 + i * 12} width={28} height={10} rx={4} fill="#A07A4A" />)}
+    </svg>
+    {/* the surgeon behind the table, lit by his lantern */}
+    <RedFig glow="rgba(230,40,25,0.85)" look={{ ...CAST.hangman, hat: "tophat", hatColor: "#141014", coat: "#22181C", coatDark: "#140C10", hold: "lantern", stubble: true }}
+      pose={{ expr: "scheming", armF: 140, elbowF: 30, armB: 10, turn: -0.3, talk: 0 }} x={1440} feet={1460} h={1480} flip />
+    <svg style={{ position: "absolute", left: 0, top: 0 }} width={1920} height={1080}>
+      <path d="M 1300 588 Q 1365 660 1440 580 Q 1368 622 1300 588 Z" fill="#5A1A10" stroke={INK} strokeWidth={6} strokeLinejoin="round" />
+      <path d="M 1318 598 Q 1368 628 1424 594" stroke="#FFF3DF" strokeWidth={7} fill="none" strokeLinecap="round" />
+    </svg>
+    <div style={{ position: "absolute", left: 1250, top: 60, width: 700, height: 700, borderRadius: "50%", background: "radial-gradient(circle, rgba(255,170,70,0.35) 0%, rgba(0,0,0,0) 65%)", mixBlendMode: "screen" }} />
+    {/* dissection table with a body under a sheet */}
+    <svg style={{ position: "absolute", left: 0, top: 0 }} width={1920} height={1080}>
+      <rect x={880} y={880} width={1100} height={50} fill="#5A3420" stroke={INK} strokeWidth={7} /><rect x={900} y={930} width={1060} height={160} fill="#2A160C" stroke={INK} strokeWidth={6} />
+      <rect x={930} y={930} width={40} height={160} fill="#3A2214" stroke={INK} strokeWidth={6} /><rect x={1840} y={930} width={40} height={160} fill="#3A2214" stroke={INK} strokeWidth={6} />
+      <path d="M 870 885 Q 880 800 960 790 Q 990 730 1060 760 Q 1120 790 1200 770 Q 1400 740 1600 770 Q 1700 720 1760 780 Q 1800 800 1810 860 L 1810 905 Q 1500 930 870 910 Z" fill="#E8DCC4" stroke={INK} strokeWidth={8} />
+      {[1100, 1300, 1500, 1700].map((x) => <path key={x} d={`M ${x} 790 Q ${x + 20} 850 ${x} 905`} stroke="#B8A888" strokeWidth={7} fill="none" />)}
+      {/* pale hand hanging off the table edge */}
+      <g transform="translate(975 900)">
+        <rect x={-26} y={0} width={52} height={70} fill="#D8D0BC" stroke={INK} strokeWidth={6} />
+        <ellipse cx={0} cy={95} rx={40} ry={38} fill="#D8D0BC" stroke={INK} strokeWidth={6} />
+        {[-27, -9, 9, 27].map((x, i) => <rect key={i} x={x - 8} y={110} width={16} height={i === 1 || i === 2 ? 62 : 50} rx={8} fill="#D8D0BC" stroke={INK} strokeWidth={5} />)}
+        <path d="M -34 0 L 34 0 L 30 30 L -30 30 Z" fill="#E8DCC4" stroke={INK} strokeWidth={6} />
+      </g>
+    </svg>
+    <div style={{ position: "absolute", left: 1870, top: 765, width: 34, height: 110 }}>
+      <div style={{ position: "absolute", left: 0, top: 40, width: 34, height: 80, background: "#F2EADA", border: `4px solid ${INK}`, borderRadius: 6 }} />
+      <div style={{ position: "absolute", left: 6, top: 0, width: 22, height: 40, borderRadius: "50% 50% 40% 40%", background: "#FFD07A", boxShadow: "0 0 50px 24px rgba(255,170,70,0.6)" }} />
+    </div>
+    {/* title */}
+    <div style={{ position: "absolute", left: 50, top: 520, fontFamily: serif, fontWeight: 900, lineHeight: 0.95, textAlign: "center", transform: "rotate(-3deg)" }}>
+      <div style={{ fontSize: 120, color: "#FFF3DF", WebkitTextStroke: `14px ${INK}`, paintOrder: "stroke fill", textShadow: `0 10px 0 #000, 0 0 30px rgba(0,0,0,0.9)` }}>AFTER THE</div>
+      <div style={{ fontSize: 250, color: "#E0261A", WebkitTextStroke: `20px #120404`, paintOrder: "stroke fill", textShadow: `0 14px 0 #000, 0 0 60px rgba(255,40,20,0.6)` }}>ROPE</div>
+    </div>
+    <Vignette k={0.85} />
+    <Grain />
+  </AbsoluteFill>
+);
+
+export const Thumbnail: React.FC<{ c: number }> = ({ c }) => (c === 4 ? <C4 /> : c === 2 ? <C2 /> : c === 3 ? <C3 /> : <C1 />);
