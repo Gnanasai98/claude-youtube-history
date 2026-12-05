@@ -9,7 +9,7 @@ import { SheetRig, SExpr } from "./SheetRig";
 import { CAST } from "./sheetCast";
 import { serif } from "../PastPages/theme";
 
-const FPS = 60;
+const FPS = 30;
 const P = 1400; // CSS perspective
 const clamp = { extrapolateLeft: "clamp", extrapolateRight: "clamp" } as const;
 const io = Easing.bezier(0.45, 0, 0.35, 1);

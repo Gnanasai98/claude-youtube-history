@@ -29,7 +29,7 @@ export const RemotionRoot: React.FC = () => (
       defaultProps={{ frames: [] }} calculateMetadata={({ props }) => ({ durationInFrames: Math.max(1, (props as any).frames.length) })} />
     <Composition id="SiegeEpisode" component={SiegeEpisode as any} fps={30} width={1920} height={1080} durationInFrames={30}
       defaultProps={{ beats: [] }} calculateMetadata={({ props }) => ({ durationInFrames: (props as any).beats.length ? siegeFrames(props as any) : 30 })} />
-    <Composition id="WorldEpisode" component={WorldEpisode as any} fps={60} width={1920} height={1080} durationInFrames={30}
+    <Composition id="WorldEpisode" component={WorldEpisode as any} fps={30} width={1920} height={1080} durationInFrames={30}
       defaultProps={{ beats: [] }} calculateMetadata={({ props }) => ({ durationInFrames: (props as any).beats.length ? worldFrames(props as any) : 30 })} />
     <Composition id="RigSheet" component={RigSheet as any} fps={60} width={1920} height={1080} durationInFrames={120} defaultProps={{}} />
     <Composition id="FaceTest" component={FaceTest as any} fps={30} width={2160} height={1080} durationInFrames={1} defaultProps={{ id: "peasant" }} />
