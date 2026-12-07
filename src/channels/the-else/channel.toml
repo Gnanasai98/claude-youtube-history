@@ -36,9 +36,9 @@ words_per_minute = 160   # Edge TTS at +5%
 [schedule]
 # Automated cadence (times in audience_timezone). Every upload is private; the owner publishes.
 long_every_days = 2
-long_time = "20:00"
+long_time = "18:30"
 short_every_days = 1
-short_time = "18:00"
+short_time = "17:39"
 skip_gates = true      # owner said "skip the reviews" for scheduled runs on 2026-12-07 ([GATE-00])
 
 [voice]
