@@ -2,6 +2,7 @@
 
 One dated line per change to rules, skills, docs or structure. Newest first. Name the rule IDs touched.
 
+- 2026-12-08: `/auto` runs use full quality mode at the owner's request (demand-scored topics, full research and review, premium visual rules, rendered thumbnail via `auto build --thumb`); [COST-04] lifted for `/auto` only. Upload no longer fails when a thumbnail cannot be set.
 - 2026-12-07: The Else `[schedule] skip_gates = true`: the owner chose to skip reviews on scheduled runs ([GATE-00]).
 - 2026-12-07: New feature `src/auto/` (unattended long/Short runs for The Else: Edge TTS + PIL motion engine ported from the GTA 6 video, `pp.py auto`, `/auto`). Runs follow [GATE-00] and [SAFE-01].
 - 2026-12-07: Second channel profile `src/channels/the-else/` (The Else: business and money thrillers, Edge TTS, long every 2 days + daily Short in `[schedule]`). Follows [STRUCT-04].

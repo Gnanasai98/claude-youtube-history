@@ -9,6 +9,7 @@ Reads from the episode folder ($PP_WORKSPACE/scripts/<slug>/):
   pics/           optional images the scenes use
 Writes chapters.txt (YouTube chapter list) next to them. A 1-minute episode renders as a 1080x1920 Short.
 --stills writes stills.jpg (one frame per scene) and stops, so the scenes can be checked before the render.
+--thumb renders THUMB from thumb.py (a Scene) to thumbnail.png at 1280x720 and stops.
 """
 from __future__ import annotations
 
@@ -131,8 +132,26 @@ def stills(slug: str) -> Path:
     return out
 
 
-def build(slug: str, only_stills: bool = False) -> dict:
+def thumb(slug: str) -> Path:
+    sys.path.insert(0, str(MOTION))
+    import engine
+    spec = importlib.util.spec_from_file_location("thumb", episode_dir(slug) / "thumb.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    s = mod.THUMB
+    fr = engine.make_bg(s.accent).convert("RGBA")
+    for e in s.els:
+        e.draw(fr, 9.9, 10.0)
+    fr.alpha_composite(engine.make_vignette())
+    out = episode_dir(slug) / "thumbnail.png"
+    fr.convert("RGB").resize((1280, 720)).save(out)
+    return out
+
+
+def build(slug: str, only_stills: bool = False, only_thumb: bool = False) -> dict:
     st = episode.load(slug)
+    if only_thumb:
+        return {"thumbnail": str(thumb(slug))}
     if _is_short(st):
         os.environ["ELSE_FORMAT"] = "short"
     paras, scenes = _paragraphs(slug), _scenes(slug)
@@ -207,9 +226,10 @@ if __name__ == "__main__":
     ap.add_argument("what", choices=["build", "titles"])
     ap.add_argument("slug", nargs="?")
     ap.add_argument("--stills", action="store_true")
+    ap.add_argument("--thumb", action="store_true")
     a = ap.parse_args()
     if a.what == "titles":
         t = titles()
         print(f"channel: {t[0]}"); print("\n".join(t[1:]))
     else:
-        print(json.dumps(build(episode.resolve(a.slug), a.stills)))
+        print(json.dumps(build(episode.resolve(a.slug), a.stills, a.thumb)))

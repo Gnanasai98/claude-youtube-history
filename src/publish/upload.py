@@ -90,7 +90,10 @@ def upload(slug: str, confirm: bool) -> dict:
     consume_quota("videos.insert")
     thumb = meta.get("thumbnail")
     if thumb and Path(thumb).exists():
-        yt.thumbnails().set(videoId=vid, media_body=MediaFileUpload(thumb)).execute()
+        try:  # custom thumbnails need a phone-verified channel; the video is already up either way
+            yt.thumbnails().set(videoId=vid, media_body=MediaFileUpload(thumb)).execute()
+        except Exception as e:  # noqa: BLE001
+            print(f"  thumbnail not set: {str(e)[:120]}", file=sys.stderr)
     studio = f"https://studio.youtube.com/video/{vid}/edit"
     episode.advance(slug, "published", f"uploaded private: {studio}")
     return {"youtube_id": vid, "privacy": "private", "studio": studio}
