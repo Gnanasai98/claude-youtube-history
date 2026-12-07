@@ -1,0 +1,73 @@
+# The Else channel profile. Select it with PP_CHANNEL=the-else (and its own PP_WORKSPACE).
+# Business and money stories told like thrillers. No secrets here: keys come from env vars.
+
+[channel]
+name = "The Else"
+youtube_id = "UCQsFGnLnrsEub17urdUSV_A"
+handle = "@the_else_10"
+niche = "business and money story explainers, told like thrillers"
+formats = ["long (8-12 min, every 2 days)", "short (under 60 s, daily)"]
+audience_timezone = "Asia/Kolkata"
+category_id = "27"                   # Education (business explainers)
+
+[growth]
+size_tier = "new"
+primary_goal = "growth"
+channel_type = "education"
+
+[files]
+style_guide = "style_guide.md"
+style_refs = "style_refs"
+art_style = "art/ART_STYLE.md"
+title_patterns = "title_patterns.md"
+video_rules = "video_rules.md"
+
+[defaults]
+length_min = 10
+pace = "fast"
+words_per_minute = 160   # Edge TTS at +5%
+
+[lengths]   # minutes -> narration word budget (+/- 5%)
+8 = 1300
+10 = 1600
+12 = 1900
+1 = 140     # Short: 45-55 s
+
+[schedule]
+# Automated cadence (times in audience_timezone). Every upload is private; the owner publishes.
+long_every_days = 2
+long_time = "20:00"
+short_every_days = 1
+short_time = "18:00"
+
+[voice]
+provider = "edge"                    # free, no key, no voice gate
+edge_voice = "en-US-AndrewNeural"
+edge_rate = "+5%"
+
+[report]
+outlier_multiple = 2.0
+min_views = 1000
+
+# Peers: similar-size money-story channels. Leaders: the format this channel is modelled on.
+[[competitors]]
+id = "UCE4Gn00XZbpWvGUfIslT-tA"
+name = "MagnatesMedia"
+tier = "leader"
+[[competitors]]
+id = "UC4QZ_LsYcvcq7qOsOhpAX4A"
+name = "ColdFusion"
+tier = "leader"
+[[competitors]]
+id = "UCbzVRTkX3bzNZuBd9In4XyA"
+name = "Modern MBA"
+tier = "leader"
+[[competitors]]
+id = "UCkCGANrihzExmu9QiqZpPlQ"
+name = "How Money Works"
+tier = "leader"
+
+[publish]
+privacy = "private"
+contains_synthetic_media = true
+made_for_kids = false
