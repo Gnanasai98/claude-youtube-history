@@ -51,7 +51,12 @@ def _paragraphs(slug: str) -> list[str]:
 
 
 async def _tts(text: str, out: Path, voice: str, rate: str):
+    """Edge TTS. edge_tts pins certifi's CA list; behind a TLS-inspecting proxy (cloud runs) also trust SSL_CERT_FILE."""
     import edge_tts
+    from edge_tts import network
+    ca = os.environ.get("SSL_CERT_FILE")
+    if ca and os.path.exists(ca):
+        network.SSL_CTX.load_verify_locations(cafile=ca)
     await edge_tts.Communicate(text, voice, rate=rate).save(str(out))
 
 
@@ -142,12 +147,13 @@ def build(slug: str, only_stills: bool = False) -> dict:
     parts, durs = [], []
     for i, (p, sc) in enumerate(zip(paras, scenes)):
         mp3 = work / f"p{i:02d}.mp3"
-        if not mp3.exists():
+        if not mp3.exists() or mp3.stat().st_size == 0:   # a failed call leaves an empty file
             for attempt in range(3):
                 try:
                     asyncio.run(_tts(p, mp3, v["edge_voice"], v["edge_rate"]))
                     break
                 except Exception:
+                    mp3.unlink(missing_ok=True)
                     if attempt == 2:
                         raise
         x = _wav(mp3)
