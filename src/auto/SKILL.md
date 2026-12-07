@@ -6,8 +6,9 @@ description: Scheduled, unattended run for The Else. Makes one long video or one
 # Automated episode (The Else)
 
 The owner asked for one long video every 2 days and one Short every day, uploaded private for them to
-publish ([SAFE-01]). Run unattended only when the owner has said "skip it" for these runs ([GATE-00]);
-the private upload is then their review. Without that, stop at each gate as usual. Cadence and voice: `src/channels/the-else/channel.toml`.
+publish ([SAFE-01]). Run unattended only while `[schedule] skip_gates = true` in `channel.toml`, which records
+the owner's "skip it" for these runs ([GATE-00]); the private upload is then their review. If it is false,
+stop at each gate as usual. Cadence and voice: `src/channels/the-else/channel.toml`.
 
 Always: `export PP_CHANNEL=the-else PP_WORKSPACE=$HOME/else-ws` and `pip install -q -r requirements.txt`.
 Never use vidIQ. Cost rules [COST-01] to [COST-07] still hold: one researcher pass, no reviewer subagents.
