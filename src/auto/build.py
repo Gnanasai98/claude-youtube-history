@@ -1,0 +1,209 @@
+"""Voice and render an automated episode for The Else in one step (Edge TTS + PIL/ffmpeg engine).
+
+  python pp.py auto build <slug> [--stills]   voice every paragraph, render, mix -> videos/<slug>/<slug>-upload.mp4
+  python pp.py auto titles                    the channel's last 50 upload titles (avoid repeats)
+
+Reads from the episode folder ($PP_WORKSPACE/scripts/<slug>/):
+  narration.txt   paragraphs separated by blank lines (read aloud as written)
+  scenes.py       SCENES = [...] built with motion/engine.py, exactly one Scene per paragraph
+  pics/           optional images the scenes use
+Writes chapters.txt (YouTube chapter list) next to them. A 1-minute episode renders as a 1080x1920 Short.
+--stills writes stills.jpg (one frame per scene) and stops, so the scenes can be checked before the render.
+"""
+from __future__ import annotations
+
+import asyncio
+import importlib.util
+import json
+import os
+import subprocess
+import sys
+import wave
+from multiprocessing import Pool
+from pathlib import Path
+
+import numpy as np
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from core import episode  # noqa: E402
+from core.config import channel, episode_dir, workspace  # noqa: E402
+
+MOTION = Path(__file__).resolve().parent / "motion"
+SR = 44100
+GAP = 0.35          # breath after each paragraph
+CHAPTER_LEAD = 1.6  # silence while a chapter card shows
+
+
+def _is_short(st: dict) -> bool:
+    return int(st.get("minutes", 10)) <= 1
+
+
+def _scenes(slug: str):
+    sys.path.insert(0, str(MOTION))
+    spec = importlib.util.spec_from_file_location("scenes", episode_dir(slug) / "scenes.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod.SCENES
+
+
+def _paragraphs(slug: str) -> list[str]:
+    return [p.strip() for p in (episode_dir(slug) / "narration.txt").read_text().strip().split("\n\n") if p.strip()]
+
+
+async def _tts(text: str, out: Path, voice: str, rate: str):
+    import edge_tts
+    await edge_tts.Communicate(text, voice, rate=rate).save(str(out))
+
+
+def _wav(src: Path) -> np.ndarray:
+    dst = src.with_suffix(".wav")
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(src), "-ac", "1", "-ar", str(SR), str(dst)], check=True)
+    with wave.open(str(dst)) as w:
+        return np.frombuffer(w.readframes(w.getnframes()), np.int16).astype(np.float32) / 32768
+
+
+def _write_wav(path: Path, x: np.ndarray):
+    with wave.open(str(path), "w") as w:
+        w.setnchannels(1); w.setsampwidth(2); w.setframerate(SR)
+        w.writeframes((np.clip(x, -1, 1) * 32767).astype(np.int16).tobytes())
+
+
+def _music(total: float, hits: list[float]) -> np.ndarray:
+    """Dark drone + soft pulse + whooshes at chapter cards (no licensed music needed)."""
+    t = np.arange(int(total * SR)) / SR
+    rng = np.random.default_rng(0)
+    roots, seg = [55.0, 43.65, 49.0, 41.2], 8.0
+    music = np.zeros_like(t)
+    for ci in range(int(total / seg) + 1):
+        a, b = int(ci * seg * SR), int(min(total, (ci + 1) * seg + 1.5) * SR)
+        if a >= len(t):
+            break
+        tt = t[a:b] - ci * seg
+        r = roots[ci % 4]
+        env = np.clip(tt / 1.5, 0, 1) * np.clip((seg + 1.5 - tt) / 1.5, 0, 1)
+        music[a:b] += env * sum(np.sin(2 * np.pi * f * tt + p) * g for f, g, p in
+                                [(r, .5, 0), (r * 1.5, .25, 1), (r * 2, .2, 2), (r * 2.4, .08, 3), (r * 4, .04, .5)])
+    beat = np.zeros_like(t)
+    n = int(0.25 * SR); tt = np.arange(n) / SR
+    for bt in np.arange(0, total, 1.0):
+        a = int(bt * SR)
+        if a + n < len(t):
+            beat[a:a + n] += np.sin(2 * np.pi * 50 * tt) * np.exp(-tt * 18) * 0.6
+    music = music * 0.14 + beat * 0.10
+    n = int(1.2 * SR); env = np.sin(np.linspace(0, np.pi, n)) ** 2
+    for ct in hits:
+        a = int(max(0, ct - 0.2) * SR)
+        if a + n < len(t):
+            music[a:a + n] += np.convolve(rng.standard_normal(n), np.ones(12) / 12, "same") * env * 0.9
+    return np.clip(music, -1, 1) * 0.9
+
+
+def _render(args):
+    slug, i, dur, out = args
+    from engine import render_scene
+    render_scene(_scenes(slug)[i], dur, out, seed=i)
+    return out
+
+
+def stills(slug: str) -> Path:
+    from PIL import Image
+    sys.path.insert(0, str(MOTION))
+    import engine
+    scenes = _scenes(slug)
+    tw = 480 if engine.W > engine.H else 270
+    th = int(tw * engine.H / engine.W)
+    cols = 6
+    sheet = Image.new("RGB", (cols * tw, ((len(scenes) + cols - 1) // cols) * th))
+    vig = engine.make_vignette()
+    for i, s in enumerate(scenes):
+        fr = engine.make_bg(s.accent).convert("RGBA")
+        for e in s.els:
+            e.draw(fr, 9.0, 10.0)
+        fr.alpha_composite(vig)
+        sheet.paste(fr.convert("RGB").resize((tw, th)), ((i % cols) * tw, (i // cols) * th))
+    out = episode_dir(slug) / "stills.jpg"
+    sheet.save(out, quality=80)
+    return out
+
+
+def build(slug: str, only_stills: bool = False) -> dict:
+    st = episode.load(slug)
+    if _is_short(st):
+        os.environ["ELSE_FORMAT"] = "short"
+    paras, scenes = _paragraphs(slug), _scenes(slug)
+    if len(paras) != len(scenes):
+        raise SystemExit(f"{len(paras)} paragraphs but {len(scenes)} scenes: need one scene per paragraph.")
+    if only_stills:
+        return {"stills": str(stills(slug))}
+
+    v = channel().data["voice"]
+    work = workspace() / "videos" / slug / "work"
+    work.mkdir(parents=True, exist_ok=True)
+    parts, durs = [], []
+    for i, (p, sc) in enumerate(zip(paras, scenes)):
+        mp3 = work / f"p{i:02d}.mp3"
+        if not mp3.exists():
+            for attempt in range(3):
+                try:
+                    asyncio.run(_tts(p, mp3, v["edge_voice"], v["edge_rate"]))
+                    break
+                except Exception:
+                    if attempt == 2:
+                        raise
+        x = _wav(mp3)
+        pre = 0.3 if i == 0 else (CHAPTER_LEAD if sc.chapter else 0.0)
+        seg = np.concatenate([np.zeros(int(pre * SR), np.float32), x, np.zeros(int(GAP * SR), np.float32)])
+        nfr = int(round(len(seg) / SR * 30))           # snap to the frame grid
+        n = int(nfr / 30 * SR)
+        parts.append(np.pad(seg, (0, max(0, n - len(seg))))[:n]); durs.append(nfr / 30)
+    voice = np.concatenate(parts)
+    total = len(voice) / SR
+    starts = np.cumsum([0.0] + durs[:-1])
+    _write_wav(work / "voice.wav", voice)
+    _write_wav(work / "music.wav", _music(total, [starts[i] for i, s in enumerate(scenes) if s.chapter]))
+
+    # chapter list for the description
+    lines = ["0:00 Intro"]
+    for i, s in enumerate(scenes):
+        if s.chapter:
+            title = next((getattr(e, "title", None) for e in s.els
+                          if type(e).__name__ == "ChapterCard"), None) or f"Chapter {s.chapter}"
+            m, sec = divmod(int(starts[i]), 60)
+            lines.append(f"{m}:{sec:02d} {str(title).title()}")
+    (episode_dir(slug) / "chapters.txt").write_text("\n".join(lines) + "\n")
+
+    jobs = [(slug, i, d, str(work / f"seg{i:02d}.mp4")) for i, d in enumerate(durs)]
+    with Pool(min(4, os.cpu_count() or 2)) as pool:
+        segs = pool.map(_render, jobs, chunksize=1)
+    (work / "list.txt").write_text("".join(f"file '{s}'\n" for s in segs))
+    out = workspace() / "videos" / slug / f"{slug}-upload.mp4"
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-f", "concat", "-safe", "0", "-i", str(work / "list.txt"),
+                    "-i", str(work / "voice.wav"), "-i", str(work / "music.wav"), "-filter_complex",
+                    "[2:a]volume=0.55[m];[1:a][m]amix=inputs=2:duration=first:normalize=0,loudnorm=I=-14:TP=-1.5:LRA=11[a]",
+                    "-map", "0:v", "-map", "[a]", "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-ar", "48000",
+                    "-movflags", "+faststart", str(out)], check=True)
+    return {"video": str(out), "seconds": round(total, 1), "scenes": len(scenes)}
+
+
+def titles(n: int = 50) -> list[str]:
+    from googleapiclient.discovery import build as gbuild
+    from publish.upload import creds
+    yt = gbuild("youtube", "v3", credentials=creds(), cache_discovery=False)
+    ch = yt.channels().list(part="contentDetails,snippet", mine=True).execute()["items"][0]
+    up = ch["contentDetails"]["relatedPlaylists"]["uploads"]
+    items = yt.playlistItems().list(part="snippet", playlistId=up, maxResults=min(n, 50)).execute().get("items", [])
+    return [ch["snippet"]["title"]] + [i["snippet"]["title"] for i in items]
+
+
+if __name__ == "__main__":
+    import argparse
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("what", choices=["build", "titles"])
+    ap.add_argument("slug", nargs="?")
+    ap.add_argument("--stills", action="store_true")
+    a = ap.parse_args()
+    if a.what == "titles":
+        t = titles()
+        print(f"channel: {t[0]}"); print("\n".join(t[1:]))
+    else:
+        print(json.dumps(build(episode.resolve(a.slug), a.stills)))

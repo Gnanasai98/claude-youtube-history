@@ -20,6 +20,7 @@ Read this file, then ONLY the feature SKILL.md for the command you were given. D
 | `/video [preview]` | `src/video/SKILL.md` | `python pp.py render <slug> ...` |
 | `/publish` | `src/publish/SKILL.md` | `python pp.py publish` (dry run first) |
 | `/status` | this file | `python pp.py status` |
+| `/auto long\|short` | `src/auto/SKILL.md` | `python pp.py auto titles`, `auto build <slug>` |
 | `/compare-video` `/compare-channel` `/compare-channel-strats` | `src/compare/SKILL.md` | `python pp.py compare ...` |
 
 ### Advisory commands (from upstream claude-youtube; no gate, no stage change)
