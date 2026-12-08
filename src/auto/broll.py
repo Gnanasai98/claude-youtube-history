@@ -1,8 +1,10 @@
-"""Download free stock video clips (Pexels) into the episode's clips/ folder, ready for Reel backgrounds.
+"""Download free stock video clips into the episode's clips/ folder, ready for Reel backgrounds.
 
   python pp.py auto broll <slug> "<search words>" [--n 4] [--secs 6]
 
-Needs PEXELS_API_KEY (free at pexels.com/api; set it in the environment, never in the repo).
+Source: Pixabay (PIXABAY_API_KEY, free at pixabay.com/api/docs) or, if that is unset, Pexels
+(PEXELS_API_KEY). Keys live in the environment, never in the repo. Only renditions sharp enough for
+the target size are used (at most 1.25x upscale after cropping).
 Short episodes get portrait clips (1080x1920), long ones landscape (1920x1080). Each clip is trimmed and
 re-encoded to that size at 30 fps; credits go to credits.txt. Prints one path per clip.
 Use them in scenes.py as Reel([("clip", path, 0), ...], beat=1.5).
@@ -23,37 +25,63 @@ from core import episode  # noqa: E402
 from core.config import episode_dir  # noqa: E402
 
 
+def _candidates(query: str, n: int, short: bool) -> list[dict]:
+    """[{url, w, h, credit}] best first. Portrait first for Shorts."""
+    ua = {"User-Agent": "TheElseVideoPipeline/1.0"}
+    out = []
+    if os.environ.get("PIXABAY_API_KEY"):
+        q = {"key": os.environ["PIXABAY_API_KEY"], "q": query[:100], "per_page": max(3, n * 4), "video_type": "film",
+             "safesearch": "true"}
+        with urllib.request.urlopen(urllib.request.Request("https://pixabay.com/api/videos/?" + urllib.parse.urlencode(q),
+                                                           headers=ua), timeout=30) as r:
+            for v in json.loads(r.read()).get("hits", []):
+                if v.get("duration", 0) < 3:
+                    continue
+                rends = [x for x in v.get("videos", {}).values() if x.get("url") and x.get("width")]
+                out.append({"rends": [(x["url"], x["width"], x["height"]) for x in rends],
+                            "credit": f"{v.get('user', 'Pixabay')} | Pixabay licence | {v.get('pageURL', '')}"})
+    elif os.environ.get("PEXELS_API_KEY"):
+        q = {"query": query, "orientation": "portrait" if short else "landscape", "per_page": n * 3, "size": "medium"}
+        req = urllib.request.Request("https://api.pexels.com/videos/search?" + urllib.parse.urlencode(q),
+                                     headers={"Authorization": os.environ["PEXELS_API_KEY"], **ua})
+        with urllib.request.urlopen(req, timeout=30) as r:
+            for v in json.loads(r.read()).get("videos", []):
+                if v.get("duration", 0) < 3:
+                    continue
+                rends = [(f["link"], f["width"], f["height"]) for f in v.get("video_files", [])
+                         if f.get("file_type") == "video/mp4" and f.get("width")]
+                out.append({"rends": rends, "credit": f"{v.get('user', {}).get('name', 'Pexels')} | Pexels licence | {v.get('url', '')}"})
+    else:
+        raise SystemExit("No PIXABAY_API_KEY or PEXELS_API_KEY set: use auto pics (photos) instead.")
+    return out
+
+
 def fetch(slug: str, query: str, n: int = 4, secs: float = 6.0) -> list[str]:
-    key = os.environ.get("PEXELS_API_KEY")
-    if not key:
-        raise SystemExit("PEXELS_API_KEY is not set: use auto pics (photos) instead.")
     short = int(episode.load(slug).get("minutes", 10)) <= 1
     w, h = (1080, 1920) if short else (1920, 1080)
-    q = {"query": query, "orientation": "portrait" if short else "landscape", "per_page": n * 3, "size": "medium"}
-    req = urllib.request.Request("https://api.pexels.com/videos/search?" + urllib.parse.urlencode(q),
-                                 headers={"Authorization": key, "User-Agent": "TheElseVideoPipeline/1.0"})
-    with urllib.request.urlopen(req, timeout=30) as r:
-        vids = json.loads(r.read()).get("videos", [])
+    cands = _candidates(query, n, short)
+    # portrait sources first for Shorts, landscape first for long videos
+    cands.sort(key=lambda c: 0 if any((rh > rw) == short for _, rw, rh in c["rends"]) else 1)
     out_dir = episode_dir(slug) / "clips"
     out_dir.mkdir(parents=True, exist_ok=True)
     stem = re.sub(r"[^a-z0-9]+", "_", query.lower()).strip("_")[:30]
     saved, credits = [], []
-    for v in vids:
+    for c in cands:
         if len(saved) >= n:
             break
-        files = [f for f in v.get("video_files", []) if f.get("file_type") == "video/mp4"
-                 and min(f.get("width") or 0, f.get("height") or 0) >= min(w, h)]
-        if not files or v.get("duration", 0) < 3:
+        sharp = [r for r in c["rends"] if max(w / r[1], h / r[2]) <= 1.25]   # cover-crop upscale
+        if not sharp:
             continue
-        f = min(files, key=lambda f: (f["width"] or 0) * (f["height"] or 0))   # smallest that is still sharp
+        url = min(sharp, key=lambda r: r[1] * r[2])[0]                        # smallest that is still sharp
         dst = out_dir / f"{stem}_{len(saved) + 1}.mp4"
-        r = subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", f["link"], "-t", str(secs), "-an",
+        r = subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-user_agent", "TheElseVideoPipeline/1.0",
+                            "-i", url, "-t", str(secs), "-an",
                             "-vf", f"scale={w}:{h}:force_original_aspect_ratio=increase:flags=lanczos,crop={w}:{h},fps=30",
                             "-c:v", "libx264", "-preset", "fast", "-crf", "17", "-pix_fmt", "yuv420p", str(dst)])
         if r.returncode or not dst.exists():
             continue
         saved.append(str(dst))
-        credits.append(f"{dst.name} | {v.get('user', {}).get('name', 'Pexels')} | Pexels licence | {v.get('url', '')}")
+        credits.append(f"{dst.name} | {c['credit']}")
     if credits:
         with open(episode_dir(slug) / "credits.txt", "a") as fh:
             fh.write("\n".join(credits) + "\n")
