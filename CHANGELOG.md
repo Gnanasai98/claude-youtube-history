@@ -2,6 +2,7 @@
 
 One dated line per change to rules, skills, docs or structure. Newest first. Name the rule IDs touched.
 
+- 2026-12-08: The Else long-video signature style (trial, not yet standard): Ledger money tracker, Flow money diagram, Line chart, spoken-word `cue`s, auto punch-ins every 4.5 s, numbered chapter cards, `auto build --only A-B` previews.
 - 2026-12-08: `src/auto/SKILL.md` maps every `/auto` step to the YouTube skills (/ideate, /seo, /hook, /script, yt-script, /thumbnail, /metadata, /publish) at the owner's request.
 - 2026-12-08: Owner approved the new Short style; made standard in `src/auto/SKILL.md`. `auto chart` (animated candle charts from Binance or a CSV), whoosh on every Reel cut in Shorts, clip vetting rule.
 - 2026-12-08: `auto broll` falls back to Wikimedia Commons videos when no stock-video key is set.
