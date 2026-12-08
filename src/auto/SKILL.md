@@ -14,6 +14,18 @@ stop at each gate as usual.
 for views and subscribers. So these runs use the full YouTube skills below, not cheap mode ([COST-04] is
 lifted for `/auto`; the other COST rules still hold). Never use vidIQ.
 
+**Skills map (owner's order, 2026-12-08: use the YouTube skills on every run).** Each step below runs the
+named skill's own steps, unattended:
+
+| Step | Skill |
+|---|---|
+| 1.3 topic | `/ideate` (`src/ideas/SKILL.md`) |
+| 1.4 title, 4.14 metadata | `/seo`, `/metadata` (`src/publish/SKILL.md`) |
+| 2.6 hook, 2.7 script | `/hook` + `/script` full mode (`src/script/SKILL.md`); if the `yt-script` skill is installed, also run it on the topic and keep whichever hook scores best |
+| 4.13 thumbnail | `/thumbnail` (`src/publish/SKILL.md`), rendered with `auto build --thumb` |
+| 4.15 upload | `/publish` (private, [SAFE-01]) |
+| voice, scenes, render | `/audio`, `/storyboard`, `/video` are replaced by `auto build`: they drive the Past Pages animation engine, not this channel's footage-and-captions style |
+
 Always: `export PP_CHANNEL=the-else PP_WORKSPACE=$HOME/else-ws` and `pip install -q -r requirements.txt`.
 Episode folder `DIR` = `$PP_WORKSPACE/scripts/<slug>/`. Channel files = `src/channels/the-else/`.
 
