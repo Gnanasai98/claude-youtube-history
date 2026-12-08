@@ -228,7 +228,15 @@ def build(slug: str, only_stills: bool = False, only_thumb: bool = False) -> dic
     total = len(voice) / SR
     starts = np.cumsum([0.0] + durs[:-1])
     _write_wav(work / "voice.wav", voice)
-    _write_wav(work / "music.wav", _music(total, [starts[i] for i, s in enumerate(scenes) if s.chapter or short],
+    hits = [starts[i] for i, s in enumerate(scenes) if s.chapter or short]
+    if short:   # a whoosh on every background cut inside a scene too, as in the owner-approved Short
+        for i, s in enumerate(scenes):
+            for e in s.els:
+                if type(e).__name__ == "Reel":
+                    span = (e.until - e.at) * durs[i]
+                    n = max(1, int(round(span / e.beat)))
+                    hits += [starts[i] + e.at * durs[i] + k * span / n for k in range(1, n)]
+    _write_wav(work / "music.wav", _music(total, sorted(hits),
                                                [starts[i] for i, s in enumerate(scenes)
                                                 if any(type(e).__name__ == "Counter" for e in s.els)]))
 

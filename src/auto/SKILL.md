@@ -58,7 +58,15 @@ Episode folder `DIR` = `$PP_WORKSPACE/scripts/<slug>/`. Channel files = `src/cha
     `python pp.py auto pics <slug> "<search words>"` (Wikimedia Commons) -> `DIR/pics/`; official press kits
     are fine too. Both write `DIR/credits.txt`. Long videos need images at least 1600 px wide; Short
     backgrounds need portrait images or at least 2560 px wide. If the build prints "upscaled ... will look
-    soft", swap that image. No news-broadcast clips (copyright claims).
+    soft", swap that image. No news-broadcast clips (copyright claims). Watch one frame of every clip and
+    drop any that is off topic (people talking to camera, logos, travel vlogs). When the story is about a
+    price move, add a real candle chart: `python pp.py auto chart <slug> BTCUSDT "<UTC start>" --count 60`
+    (crypto, from Binance) or `auto chart <slug> prices.csv` (any market) -> a clip for a `Reel`. If photo
+    search is rate-limited, use clips and charts for every background instead.
+    **Owner-approved Short style (2026-12-08, the Bitcoin $2.3B Short):** 35 to 45 s; the headline number
+    counts up in the first second as it is spoken; a moving background in every scene (clips and real
+    candle charts, cut every 1.5 s, a whoosh on each cut); word-by-word captions; ding on every number.
+    Every daily Short follows this.
 12. `python pp.py auto build <slug> --stills` and look at `stills.jpg` once ([COST-06]): fix overlaps, empty
     frames, cut-off text. Then `python pp.py auto build <slug>`: it renders 1080p 30 fps and writes a
     1440p upload master (2560x1440, Short 1440x2560) so YouTube serves its sharper codec.

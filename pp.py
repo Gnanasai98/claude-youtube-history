@@ -15,7 +15,7 @@ Each slash command in .claude/commands/ calls one of these, then Claude writes o
   python pp.py beats [slug]                  beats.json + beat table skeleton (src/storyboard/)
   python pp.py render [slug] <step> [args]   src/video/render.sh steps (src/video/)
   python pp.py publish [slug] [--confirm]    upload PRIVATE (src/publish/)
-  python pp.py auto build <slug> [--stills|--thumb] | titles | pics|broll <slug> "<words>"   automated Edge-TTS render for The Else (src/auto/)
+  python pp.py auto build <slug> [--stills|--thumb] | titles | pics|broll <slug> "<words>" | chart <slug> <SYMBOL|csv>   automated Edge-TTS render for The Else (src/auto/)
   python pp.py quota                         YouTube API quota used today
   python pp.py docs                          check docs: rule IDs, copied lines, links, file sizes
   python pp.py compare video|channel|strats ...   facts for the /compare-* commands (src/compare/)
@@ -126,7 +126,7 @@ def cmd_docs(a):
 
 
 def cmd_auto(a):
-    sub = {"pics": "pics.py", "broll": "broll.py"}.get(a.args[0] if a.args else "", "build.py")
+    sub = {"pics": "pics.py", "broll": "broll.py", "chart": "chart.py"}.get(a.args[0] if a.args else "", "build.py")
     args = a.args[1:] if sub != "build.py" else a.args
     script = sub
     subprocess.run([sys.executable, str(SRC / "auto" / script), *args], check=True)
