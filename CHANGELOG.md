@@ -2,6 +2,7 @@
 
 One dated line per change to rules, skills, docs or structure. Newest first. Name the rule IDs touched.
 
+- 2026-12-08: `auto broll` falls back to Wikimedia Commons videos when no stock-video key is set.
 - 2026-12-08: `auto broll` uses Pixabay (`PIXABAY_API_KEY`) first, since Pexels paused new API keys; only renditions sharp enough after cropping are used.
 - 2026-12-08: `/auto` visuals rebuilt around real footage: `auto broll` (Pexels stock clips, `PEXELS_API_KEY`), cover-cropped clips in `Reel`, word-by-word `Captions` (on by default for Shorts), ding on every number, whoosh on every Short cut; Shorts now 35-45 s (110 words).
 - 2026-12-08: Sharper `/auto` videos: background-only camera zoom (text stays pixel-sharp), bicubic resampling, static grain, CRF 16 scene renders, 1440p upload master, `auto pics` (Commons images >= 1600 px) and an upscale warning. Reviews can no longer be skipped for time.

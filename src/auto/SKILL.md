@@ -52,8 +52,8 @@ Episode folder `DIR` = `$PP_WORKSPACE/scripts/<slug>/`. Channel files = `src/cha
     together; `Reel(..., beat=1.5)` so the picture changes every 1 to 2 s; one big number or word per scene
     in the top third (y about 450), elements within 1000 px wide; word-by-word captions are added
     automatically in the lower third, so leave that area clear. End on the payoff so it loops.
-11. **Footage and images.** Clips: `python pp.py auto broll <slug> "<search words>" --n 4` (Pixabay or Pexels,
-    free licence, needs `PIXABAY_API_KEY` or `PEXELS_API_KEY`; portrait first for Shorts) -> `DIR/clips/`. Search concrete things the line
+11. **Footage and images.** Clips: `python pp.py auto broll <slug> "<search words>" --n 4` (Pixabay or Pexels
+    with a key, else Wikimedia Commons with none; free licences; portrait first for Shorts) -> `DIR/clips/`. Search concrete things the line
     talks about ("stock trader screens", "warehouse store aisle", "bitcoin chart"). Photos:
     `python pp.py auto pics <slug> "<search words>"` (Wikimedia Commons) -> `DIR/pics/`; official press kits
     are fine too. Both write `DIR/credits.txt`. Long videos need images at least 1600 px wide; Short

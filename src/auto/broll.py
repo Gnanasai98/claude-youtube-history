@@ -2,8 +2,8 @@
 
   python pp.py auto broll <slug> "<search words>" [--n 4] [--secs 6]
 
-Source: Pixabay (PIXABAY_API_KEY, free at pixabay.com/api/docs) or, if that is unset, Pexels
-(PEXELS_API_KEY). Keys live in the environment, never in the repo. Only renditions sharp enough for
+Source: Pixabay (PIXABAY_API_KEY, free at pixabay.com/api/docs), else Pexels (PEXELS_API_KEY), else
+Wikimedia Commons videos (no key; smaller library). Keys live in the environment, never in the repo. Only renditions sharp enough for
 the target size are used (at most 1.25x upscale after cropping).
 Short episodes get portrait clips (1080x1920), long ones landscape (1920x1080). Each clip is trimmed and
 re-encoded to that size at 30 fps; credits go to credits.txt. Prints one path per clip.
@@ -51,8 +51,21 @@ def _candidates(query: str, n: int, short: bool) -> list[dict]:
                 rends = [(f["link"], f["width"], f["height"]) for f in v.get("video_files", [])
                          if f.get("file_type") == "video/mp4" and f.get("width")]
                 out.append({"rends": rends, "credit": f"{v.get('user', {}).get('name', 'Pexels')} | Pexels licence | {v.get('url', '')}"})
-    else:
-        raise SystemExit("No PIXABAY_API_KEY or PEXELS_API_KEY set: use auto pics (photos) instead.")
+    else:   # no key: freely licensed videos on Wikimedia Commons (smaller library, no signup)
+        q = {"action": "query", "format": "json", "generator": "search", "gsrsearch": f"{query} filetype:video",
+             "gsrnamespace": 6, "gsrlimit": n * 4, "prop": "imageinfo", "iiprop": "url|size|extmetadata"}
+        with urllib.request.urlopen(urllib.request.Request("https://commons.wikimedia.org/w/api.php?" +
+                                                           urllib.parse.urlencode(q), headers=ua), timeout=30) as r:
+            pages = json.loads(r.read()).get("query", {}).get("pages", {}).values()
+        for pg in sorted(pages, key=lambda p: p.get("index", 0)):
+            info = (pg.get("imageinfo") or [{}])[0]
+            meta = info.get("extmetadata", {})
+            lic = re.sub(r"<[^>]+>", "", meta.get("LicenseShortName", {}).get("value", ""))
+            if not lic.lower().startswith(("cc0", "public domain", "pd", "cc by", "cc-by")) or info.get("duration", 9) < 3:
+                continue
+            author = re.sub(r"<[^>]+>", "", meta.get("Artist", {}).get("value", "unknown"))[:60]
+            out.append({"rends": [(info["url"], info.get("width", 0), info.get("height", 0))],
+                        "credit": f"{author} | {lic} | {info.get('descriptionurl', '')}"})
     return out
 
 
