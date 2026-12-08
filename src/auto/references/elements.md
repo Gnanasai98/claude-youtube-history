@@ -22,7 +22,8 @@ Colours: WHITE, GRAY, PINK, ORANGE, RED, GREEN, YELLOW. Fonts (`kind`): black, b
 | Tiles | `Tiles(n=40)` | a grid of squares (counts, copies, users) |
 | Subscribe | `Subscribe()` | the subscribe button, once per long video |
 | ChapterCard | `ChapterCard("CHAPTER 2", "THE LEAK", until=0.22)` | chapter title; scene also gets `chapter=2` |
-| Reel | `Reel([img, ("clip", path, start_s), ...], beat=2.8)` | fast-cut background of images or clips |
+| Reel | `Reel([img, ("clip", path, start_s), ...], beat=2.8)` | fast-cut background of images or stock clips (cover-cropped) |
+| Captions | added by the build from the voice timings | word-by-word captions; `CAPTIONS = True/False` in scenes.py overrides the default (on for Shorts) |
 
 `Scene(els, accent=PINK, glitch=False, zoom=0.035, chapter=None)`: `glitch=True` for hacks and crashes.
 `C, M = W // 2, H // 2` are the usual centre helpers.
