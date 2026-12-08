@@ -43,15 +43,22 @@ Episode folder `DIR` = `$PP_WORKSPACE/scripts/<slug>/`. Channel files = `src/cha
 
 ## 3. Premium visuals
 10. **Scenes:** `DIR/scenes.py` with `from engine import *` and `SCENES = [...]`, one `Scene` per paragraph,
-    from `video_rules.md` and `references/elements.md`. Premium means: something moves on screen every
-    2 to 4 s (stagger `at` values), every number is a `Counter` or `Bars`, every named person gets a `Person`
-    card with a real photo, and at least one in three long-video scenes uses a real image (`Photo` or
-    `Reel`). Long: chapter scenes get `chapter=n` + `ChapterCard`; one `Subscribe` near 60%. Short:
-    1080x1920, keep elements within 1000 px wide, the number on screen in the first second.
-11. **Images:** `python pp.py auto pics <slug> "<search words>"` (Wikimedia Commons, free licences, saves to
-    `DIR/pics/` and writes `DIR/credits.txt`); official press kits are fine too. Sharpness: long videos need
-    images at least 1600 px wide; Short backgrounds need portrait images or at least 2560 px wide. If the
-    build prints "upscaled ... will look soft", swap that image.
+    from `video_rules.md` and `references/elements.md`. Real footage is the backbone (as on MagnatesMedia
+    and ColdFusion); graphics sit on top of it. So every scene has a moving background: a `Reel` of stock
+    clips (step 11), or a `Photo` with slow zoom when no clip fits. Every number is a `Counter` or `Bars`,
+    every named person a `Person` card with a real photo. Long: chapter scenes get `chapter=n` +
+    `ChapterCard`; one `Subscribe` near 60%.
+    **Shorts** (1080x1920): the hook lands in the first second with picture, on-screen number and voice
+    together; `Reel(..., beat=1.5)` so the picture changes every 1 to 2 s; one big number or word per scene
+    in the top third (y about 450), elements within 1000 px wide; word-by-word captions are added
+    automatically in the lower third, so leave that area clear. End on the payoff so it loops.
+11. **Footage and images.** Clips: `python pp.py auto broll <slug> "<search words>" --n 4` (Pexels, free
+    licence, needs `PEXELS_API_KEY`; portrait for Shorts) -> `DIR/clips/`. Search concrete things the line
+    talks about ("stock trader screens", "warehouse store aisle", "bitcoin chart"). Photos:
+    `python pp.py auto pics <slug> "<search words>"` (Wikimedia Commons) -> `DIR/pics/`; official press kits
+    are fine too. Both write `DIR/credits.txt`. Long videos need images at least 1600 px wide; Short
+    backgrounds need portrait images or at least 2560 px wide. If the build prints "upscaled ... will look
+    soft", swap that image. No news-broadcast clips (copyright claims).
 12. `python pp.py auto build <slug> --stills` and look at `stills.jpg` once ([COST-06]): fix overlaps, empty
     frames, cut-off text. Then `python pp.py auto build <slug>`: it renders 1080p 30 fps and writes a
     1440p upload master (2560x1440, Short 1440x2560) so YouTube serves its sharper codec.

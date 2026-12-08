@@ -31,7 +31,7 @@ words_per_minute = 160   # Edge TTS at +5%
 8 = 1300
 10 = 1600
 12 = 1900
-1 = 140     # Short: 45-55 s
+1 = 110     # Short: 35-45 s (stories that loop well)
 
 [schedule]
 # Automated cadence (times in audience_timezone). Every upload is private; the owner publishes.

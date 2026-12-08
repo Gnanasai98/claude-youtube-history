@@ -579,6 +579,47 @@ class ChapterCard(El):
         fout = ease((t1 - t) / 0.35)
         frame.alpha_composite(set_alpha(sp, fout))
 
+class Captions(El):
+    """Word-by-word captions timed to the voice (Shorts style). words: [(start_s, end_s, text)] in scene time.
+    Shows up to `group` words at a time; the word being spoken is yellow and pops."""
+    anim = "none"
+    def __init__(self, words, group=3, size=None, **kw):
+        kw.setdefault("pos", (W // 2, int(H * (0.66 if H > W else 0.86))))
+        super().__init__(**kw)
+        self.words, self.group = words, group
+        self.size = size or (110 if H > W else 64)
+        self.chunks = [words[i:i + group] for i in range(0, len(words), group)]
+        self._sp = {}
+    def _line(self, chunk, hi):
+        key = (id(chunk), hi)
+        if key not in self._sp:
+            parts = [text_sprite(w[2].upper(), "black", self.size, YELLOW if j == hi else WHITE, stroke=8,
+                                 stroke_color=(0, 0, 0), shadow=True) for j, w in enumerate(chunk)]
+            gap = int(self.size * 0.28)
+            wd = sum(p.width for p in parts) + gap * (len(parts) - 1)
+            ht = max(p.height for p in parts)
+            im = Image.new("RGBA", (wd, ht))
+            x = 0
+            for p in parts:
+                im.alpha_composite(p, (x, (ht - p.height) // 2)); x += p.width + gap
+            if im.width > W - 80:
+                r = (W - 80) / im.width
+                im = im.resize((int(im.width * r), int(im.height * r)), Image.LANCZOS)
+            self._sp[key] = im
+        return self._sp[key]
+    def draw(self, frame, t, dur):
+        for chunk in self.chunks:
+            if chunk[0][0] - 0.05 <= t <= chunk[-1][1] + 0.15:
+                hi = max([j for j, w in enumerate(chunk) if w[0] <= t] or [0])
+                sp = self._line(chunk, hi)
+                k = ease((t - chunk[hi][0]) / 0.12)
+                if k < 1:
+                    s = 0.88 + 0.12 * k
+                    sp = sp.resize((max(1, int(sp.width * s)), max(1, int(sp.height * s))), Image.BICUBIC)
+                x, y = self.pos
+                frame.alpha_composite(sp, (int(x - sp.width / 2), int(y - sp.height / 2)))
+                return
+
 # ---------- scene render ----------
 class Scene:
     def __init__(self, els, accent=PINK, glitch=False, zoom=0.035, chapter=None):
@@ -624,7 +665,8 @@ def render_scene(scene, dur, out_path, seed=0):
 class _ClipReader:
     def __init__(self, path, start=0.0):
         self.p = subprocess.Popen(["ffmpeg", "-loglevel", "error", "-ss", f"{start:.3f}", "-i", path, "-f", "rawvideo",
-                                   "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(FPS), "-"], stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
+                                   "-vf", f"scale={W}:{H}:force_original_aspect_ratio=increase:flags=lanczos,crop={W}:{H}",
+                                   "-pix_fmt", "rgb24", "-r", str(FPS), "-"], stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
         self.idx, self.last = -1, None
     def get(self, i):
         while self.idx < i:

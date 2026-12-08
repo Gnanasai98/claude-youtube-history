@@ -39,12 +39,28 @@ def _is_short(st: dict) -> bool:
     return int(st.get("minutes", 10)) <= 1
 
 
-def _scenes(slug: str):
+def _module(slug: str):
     sys.path.insert(0, str(MOTION))
     spec = importlib.util.spec_from_file_location("scenes", episode_dir(slug) / "scenes.py")
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
-    return mod.SCENES
+    return mod
+
+
+def _scenes(slug: str):
+    return _module(slug).SCENES
+
+
+def _with_captions(slug: str, i: int, scene, short: bool):
+    """Add word-by-word captions (default on for Shorts; scenes.py can set CAPTIONS = True/False)."""
+    on = getattr(_module(slug), "CAPTIONS", short)
+    wj = workspace() / "videos" / slug / "work" / f"p{i:02d}.words.json"
+    if on and wj.exists():
+        from engine import Captions
+        off = float((workspace() / "videos" / slug / "work" / f"p{i:02d}.pre").read_text() or 0)
+        words = [(a + off, b + off, w) for a, b, w in json.loads(wj.read_text())]
+        scene.els.append(Captions(words))
+    return scene
 
 
 def _paragraphs(slug: str) -> list[str]:
@@ -58,7 +74,15 @@ async def _tts(text: str, out: Path, voice: str, rate: str):
     ca = os.environ.get("SSL_CERT_FILE")
     if ca and os.path.exists(ca):
         network.SSL_CTX.load_verify_locations(cafile=ca)
-    await edge_tts.Communicate(text, voice, rate=rate).save(str(out))
+    words = []
+    with open(out, "wb") as fh:
+        async for c in edge_tts.Communicate(text, voice, rate=rate, boundary="WordBoundary").stream():
+            if c["type"] == "audio":
+                fh.write(c["data"])
+            elif c["type"] == "WordBoundary":
+                st = c["offset"] / 1e7
+                words.append([st, st + c["duration"] / 1e7, c["text"]])
+    out.with_suffix(".words.json").write_text(json.dumps(words))
 
 
 def _wav(src: Path) -> np.ndarray:
@@ -74,8 +98,8 @@ def _write_wav(path: Path, x: np.ndarray):
         w.writeframes((np.clip(x, -1, 1) * 32767).astype(np.int16).tobytes())
 
 
-def _music(total: float, hits: list[float]) -> np.ndarray:
-    """Dark drone + soft pulse + whooshes at chapter cards (no licensed music needed)."""
+def _music(total: float, hits: list[float], dings: list[float] = ()) -> np.ndarray:
+    """Dark drone + soft pulse + whooshes at cuts/chapter cards + a bright ding on every big number."""
     t = np.arange(int(total * SR)) / SR
     rng = np.random.default_rng(0)
     roots, seg = [55.0, 43.65, 49.0, 41.2], 8.0
@@ -101,6 +125,12 @@ def _music(total: float, hits: list[float]) -> np.ndarray:
         a = int(max(0, ct - 0.2) * SR)
         if a + n < len(t):
             music[a:a + n] += np.convolve(rng.standard_normal(n), np.ones(12) / 12, "same") * env * 0.9
+    n2 = int(0.6 * SR); t2 = np.arange(n2) / SR
+    ding = (np.sin(2 * np.pi * 1318.5 * t2) + 0.5 * np.sin(2 * np.pi * 1975.5 * t2)) * np.exp(-t2 * 7) * 0.35
+    for ct in dings:
+        a = int((ct + 0.4) * SR)
+        if a + n2 < len(t):
+            music[a:a + n2] += ding
     return np.clip(music, -1, 1) * 0.9
 
 
@@ -114,9 +144,11 @@ def _video_out() -> list[str]:
 
 
 def _render(args):
-    slug, i, dur, out = args
+    slug, i, dur, out, short = args
+    if short:
+        os.environ["ELSE_FORMAT"] = "short"
     from engine import render_scene
-    render_scene(_scenes(slug)[i], dur, out, seed=i)
+    render_scene(_with_captions(slug, i, _scenes(slug)[i], short), dur, out, seed=i)
     return out
 
 
@@ -163,6 +195,7 @@ def build(slug: str, only_stills: bool = False, only_thumb: bool = False) -> dic
         return {"thumbnail": str(thumb(slug))}
     if _is_short(st):
         os.environ["ELSE_FORMAT"] = "short"
+    short = _is_short(st)
     paras, scenes = _paragraphs(slug), _scenes(slug)
     if len(paras) != len(scenes):
         raise SystemExit(f"{len(paras)} paragraphs but {len(scenes)} scenes: need one scene per paragraph.")
@@ -175,7 +208,7 @@ def build(slug: str, only_stills: bool = False, only_thumb: bool = False) -> dic
     parts, durs = [], []
     for i, (p, sc) in enumerate(zip(paras, scenes)):
         mp3 = work / f"p{i:02d}.mp3"
-        if not mp3.exists() or mp3.stat().st_size == 0:   # a failed call leaves an empty file
+        if not mp3.exists() or mp3.stat().st_size == 0 or not mp3.with_suffix(".words.json").exists():   # a failed call leaves an empty file
             for attempt in range(3):
                 try:
                     asyncio.run(_tts(p, mp3, v["edge_voice"], v["edge_rate"]))
@@ -186,6 +219,7 @@ def build(slug: str, only_stills: bool = False, only_thumb: bool = False) -> dic
                         raise
         x = _wav(mp3)
         pre = 0.3 if i == 0 else (CHAPTER_LEAD if sc.chapter else 0.0)
+        (work / f"p{i:02d}.pre").write_text(str(pre))
         seg = np.concatenate([np.zeros(int(pre * SR), np.float32), x, np.zeros(int(GAP * SR), np.float32)])
         nfr = int(round(len(seg) / SR * 30))           # snap to the frame grid
         n = int(nfr / 30 * SR)
@@ -194,7 +228,9 @@ def build(slug: str, only_stills: bool = False, only_thumb: bool = False) -> dic
     total = len(voice) / SR
     starts = np.cumsum([0.0] + durs[:-1])
     _write_wav(work / "voice.wav", voice)
-    _write_wav(work / "music.wav", _music(total, [starts[i] for i, s in enumerate(scenes) if s.chapter]))
+    _write_wav(work / "music.wav", _music(total, [starts[i] for i, s in enumerate(scenes) if s.chapter or short],
+                                               [starts[i] for i, s in enumerate(scenes)
+                                                if any(type(e).__name__ == "Counter" for e in s.els)]))
 
     # chapter list for the description
     lines = ["0:00 Intro"]
@@ -206,7 +242,7 @@ def build(slug: str, only_stills: bool = False, only_thumb: bool = False) -> dic
             lines.append(f"{m}:{sec:02d} {str(title).title()}")
     (episode_dir(slug) / "chapters.txt").write_text("\n".join(lines) + "\n")
 
-    jobs = [(slug, i, d, str(work / f"seg{i:02d}.mp4")) for i, d in enumerate(durs)]
+    jobs = [(slug, i, d, str(work / f"seg{i:02d}.mp4"), short) for i, d in enumerate(durs)]
     with Pool(min(4, os.cpu_count() or 2)) as pool:
         segs = pool.map(_render, jobs, chunksize=1)
     (work / "list.txt").write_text("".join(f"file '{s}'\n" for s in segs))
