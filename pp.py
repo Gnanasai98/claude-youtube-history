@@ -15,7 +15,7 @@ Each slash command in .claude/commands/ calls one of these, then Claude writes o
   python pp.py beats [slug]                  beats.json + beat table skeleton (src/storyboard/)
   python pp.py render [slug] <step> [args]   src/video/render.sh steps (src/video/)
   python pp.py publish [slug] [--confirm]    upload PRIVATE (src/publish/)
-  python pp.py auto build <slug> [--stills] | titles   automated Edge-TTS render for The Else (src/auto/)
+  python pp.py auto build <slug> [--stills|--thumb] | titles | pics <slug> "<words>"   automated Edge-TTS render for The Else (src/auto/)
   python pp.py quota                         YouTube API quota used today
   python pp.py docs                          check docs: rule IDs, copied lines, links, file sizes
   python pp.py compare video|channel|strats ...   facts for the /compare-* commands (src/compare/)
@@ -126,7 +126,9 @@ def cmd_docs(a):
 
 
 def cmd_auto(a):
-    subprocess.run([sys.executable, str(SRC / "auto" / "build.py"), *a.args], check=True)
+    script = "pics.py" if a.args[:1] == ["pics"] else "build.py"
+    args = a.args[1:] if script == "pics.py" else a.args
+    subprocess.run([sys.executable, str(SRC / "auto" / script), *args], check=True)
 
 
 def cmd_quota(a):

@@ -36,7 +36,7 @@ Episode folder `DIR` = `$PP_WORKSPACE/scripts/<slug>/`. Channel files = `src/cha
 7. **Outline and write:** `roles/outliner.md`, then `roles/writer.md` with
    `src/script/references/retention-scripting-guide.md` and `style_refs/`. Run `python pp.py stats`; fix flags.
 8. **Review:** long: `fact_checker.md`, `retention_editor.md`, `style_editor.md` in parallel; short:
-   `combined_reviewer.md`. Revise once, re-run stats.
+   `combined_reviewer.md`. Revise once, re-run stats. Never skip this to save time.
 9. **Narration:** the final draft as plain text in `DIR/narration.txt`, paragraphs split by blank lines;
    each paragraph is one scene, so keep them 1 to 4 sentences (long: 40 to 60; short: 5 to 8). Words to
    budget in `state.json`. Spell numbers the way they should be heard ("$3.79 billion").
@@ -48,10 +48,13 @@ Episode folder `DIR` = `$PP_WORKSPACE/scripts/<slug>/`. Channel files = `src/cha
     card with a real photo, and at least one in three long-video scenes uses a real image (`Photo` or
     `Reel`). Long: chapter scenes get `chapter=n` + `ChapterCard`; one `Subscribe` near 60%. Short:
     1080x1920, keep elements within 1000 px wide, the number on screen in the first second.
-11. **Images:** only freely licensed (Wikimedia Commons, official press kits), saved in `DIR/pics/`; list
-    each source in `DIR/credits.txt`.
+11. **Images:** `python pp.py auto pics <slug> "<search words>"` (Wikimedia Commons, free licences, saves to
+    `DIR/pics/` and writes `DIR/credits.txt`); official press kits are fine too. Sharpness: long videos need
+    images at least 1600 px wide; Short backgrounds need portrait images or at least 2560 px wide. If the
+    build prints "upscaled ... will look soft", swap that image.
 12. `python pp.py auto build <slug> --stills` and look at `stills.jpg` once ([COST-06]): fix overlaps, empty
-    frames, cut-off text. Then `python pp.py auto build <slug>`.
+    frames, cut-off text. Then `python pp.py auto build <slug>`: it renders 1080p 30 fps and writes a
+    1440p upload master (2560x1440, Short 1440x2560) so YouTube serves its sharper codec.
 
 ## 4. Packaging and upload
 13. **Thumbnail** (long only): follow `src/publish/references/thumbnail-ctr-guide.md` and `art/ART_STYLE.md`.

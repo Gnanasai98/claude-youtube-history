@@ -3,7 +3,7 @@
 Ported from the GTA 6 video. Set ELSE_FORMAT=short before import for 1080x1920 (Shorts).
 Fonts: Inter Display if installed, else DejaVu (always present on Debian/Ubuntu).
 """
-import math, random, subprocess, os
+import math, random, subprocess, os, sys
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
 
@@ -76,8 +76,8 @@ def make_grain(n=6, seed=1):
         g = rng.integers(0, 255, (H // 2, W // 2), dtype=np.uint8)
         arr = np.zeros((H // 2, W // 2, 4), np.uint8)
         arr[..., 0] = g; arr[..., 1] = g; arr[..., 2] = g
-        arr[..., 3] = 10
-        out.append(Image.fromarray(arr, "RGBA").resize((W, H), Image.NEAREST))
+        arr[..., 3] = 6
+        out.append(Image.fromarray(arr, "RGBA").resize((W, H), Image.BICUBIC))
     return out
 
 # ---------- sprite helpers ----------
@@ -429,6 +429,8 @@ class Photo(El):
             im = Image.open(self.path).convert("RGB")
             tw, th = (W, H) if self.full else self.box
             s = max(tw / im.width, th / im.height) * max(self.zoom)
+            if s > 1.5:
+                print(f"warning: {os.path.basename(self.path)} is upscaled {s:.1f}x and will look soft; use a bigger image", file=sys.stderr)
             im = im.resize((int(im.width * s) + 2, int(im.height * s) + 2), Image.LANCZOS)
             if self.darken:
                 im = Image.blend(im, Image.new("RGB", im.size, (0, 0, 0)), self.darken)
@@ -440,7 +442,7 @@ class Photo(El):
         cw, ch = int(tw * zm / z), int(th * zm / z)
         ox = (self.img.width - cw) // 2
         oy = (self.img.height - ch) // 2
-        crop = self.img.crop((ox, oy, ox + cw, oy + ch)).resize((tw, th), Image.BILINEAR)
+        crop = self.img.crop((ox, oy, ox + cw, oy + ch)).resize((tw, th), Image.BICUBIC)
         if not self.full:
             m = Image.new("L", (tw, th), 0)
             ImageDraw.Draw(m).rounded_rectangle((0, 0, tw - 1, th - 1), 24, fill=255)
@@ -588,23 +590,25 @@ def render_scene(scene, dur, out_path, seed=0):
         _bg_cache[scene.accent] = make_bg(scene.accent).convert("RGBA")
     bg = _bg_cache[scene.accent]
     vig = make_vignette()
-    grains = make_grain(4, seed)
+    grain = make_grain(1, seed)[0]   # one static layer: per-frame noise eats bitrate and YouTube blurs it
     n = int(round(dur * FPS))
     proc = subprocess.Popen(["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}",
-                             "-r", str(FPS), "-i", "-", "-c:v", "libx264", "-preset", "veryfast", "-crf", "23", "-maxrate", "7M", "-bufsize", "14M",
-                             "-pix_fmt", "yuv420p", out_path], stdin=subprocess.PIPE)
+                             "-r", str(FPS), "-i", "-", "-c:v", "libx264", "-preset", "slow", "-crf", "16",
+                             "-tune", "animation", "-profile:v", "high", "-pix_fmt", "yuv420p", "-r", str(FPS), out_path],
+                            stdin=subprocess.PIPE)
     rng = random.Random(seed)
     for i in range(n):
         t = i / FPS
-        fr = bg.copy()
-        for e in scene.els:
-            e.draw(fr, t, dur)
-        # camera: slow push-in + punch on cut
-        z = 1 + scene.zoom * (t / max(dur, 0.1)) + 0.05 * (1 - ease(t / 0.3))
+        # camera: slow push-in on the background only, so text and graphics stay pixel-sharp
+        z = 1 + scene.zoom * (t / max(dur, 0.1))
         if z > 1.001:
             cw, ch = W / z, H / z
-            fr = fr.crop((int((W - cw) / 2), int((H - ch) / 2), int((W + cw) / 2), int((H + ch) / 2))).resize((W, H), Image.BILINEAR)
-        fr.alpha_composite(grains[i % len(grains)])
+            fr = bg.crop((int((W - cw) / 2), int((H - ch) / 2), int((W + cw) / 2), int((H + ch) / 2))).resize((W, H), Image.BICUBIC)
+        else:
+            fr = bg.copy()
+        for e in scene.els:
+            e.draw(fr, t, dur)
+        fr.alpha_composite(grain)
         fr.alpha_composite(vig)
         arr = np.asarray(fr.convert("RGB")).copy()
         if scene.glitch and (i % 23 in (0, 1, 2) or rng.random() < 0.04):
@@ -687,7 +691,7 @@ class Reel(El):
             im = Image.fromarray(arr.astype(np.uint8), "RGB")
             z = 1.0 + 0.06 * p
             cw, ch = W / z, H / z
-            im = im.crop((int((W - cw) / 2), int((H - ch) / 2), int((W + cw) / 2), int((H + ch) / 2))).resize((W, H), Image.BILINEAR)
+            im = im.crop((int((W - cw) / 2), int((H - ch) / 2), int((W + cw) / 2), int((H + ch) / 2))).resize((W, H), Image.BICUBIC)
         else:
             mv = self.moves[k % len(self.moves)]
             zm = 1.16
@@ -710,7 +714,7 @@ class Reel(El):
                 ox = (img.width - vw) * (0.85 - 0.7 * e)
             elif mv == "up":
                 oy = (img.height - vh) * (0.8 - 0.6 * e)
-            im = img.crop((int(ox), int(oy), int(ox) + vw, int(oy) + vh)).resize((W, H), Image.BILINEAR)
+            im = img.crop((int(ox), int(oy), int(ox) + vw, int(oy) + vh)).resize((W, H), Image.BICUBIC)
         # fade in only at the reel's very start; flash on internal cuts
         if ta < 0.25 and k == 0 and self.at > 0:
             im = Image.blend(Image.new("RGB", (W, H), (0, 0, 0)), im, ease(ta / 0.25))

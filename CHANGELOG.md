@@ -2,6 +2,7 @@
 
 One dated line per change to rules, skills, docs or structure. Newest first. Name the rule IDs touched.
 
+- 2026-12-08: Sharper `/auto` videos: background-only camera zoom (text stays pixel-sharp), bicubic resampling, static grain, CRF 16 scene renders, 1440p upload master, `auto pics` (Commons images >= 1600 px) and an upscale warning. Reviews can no longer be skipped for time.
 - 2026-12-08: `/auto` runs use full quality mode at the owner's request (demand-scored topics, full research and review, premium visual rules, rendered thumbnail via `auto build --thumb`); [COST-04] lifted for `/auto` only. Upload no longer fails when a thumbnail cannot be set.
 - 2026-12-07: The Else `[schedule] skip_gates = true`: the owner chose to skip reviews on scheduled runs ([GATE-00]).
 - 2026-12-07: New feature `src/auto/` (unattended long/Short runs for The Else: Edge TTS + PIL motion engine ported from the GTA 6 video, `pp.py auto`, `/auto`). Runs follow [GATE-00] and [SAFE-01].

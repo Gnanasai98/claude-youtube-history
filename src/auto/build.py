@@ -104,6 +104,15 @@ def _music(total: float, hits: list[float]) -> np.ndarray:
     return np.clip(music, -1, 1) * 0.9
 
 
+def _video_out() -> list[str]:
+    """Upload master: the 1080p 30 fps render scaled to 1440p. YouTube gives 1440p uploads its better
+    codec (VP9) at every quality, so viewers see a much sharper 1080p than from a 1080p upload."""
+    import engine
+    size = "1440:2560" if engine.H > engine.W else "2560:1440"
+    return ["-vf", f"scale={size}:flags=lanczos", "-r", "30", "-c:v", "libx264", "-preset", "medium",
+            "-crf", "17", "-profile:v", "high", "-pix_fmt", "yuv420p"]
+
+
 def _render(args):
     slug, i, dur, out = args
     from engine import render_scene
@@ -205,7 +214,7 @@ def build(slug: str, only_stills: bool = False, only_thumb: bool = False) -> dic
     subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-f", "concat", "-safe", "0", "-i", str(work / "list.txt"),
                     "-i", str(work / "voice.wav"), "-i", str(work / "music.wav"), "-filter_complex",
                     "[2:a]volume=0.55[m];[1:a][m]amix=inputs=2:duration=first:normalize=0,loudnorm=I=-14:TP=-1.5:LRA=11[a]",
-                    "-map", "0:v", "-map", "[a]", "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-ar", "48000",
+                    "-map", "0:v", "-map", "[a]", *_video_out(), "-c:a", "aac", "-b:a", "192k", "-ar", "48000",
                     "-movflags", "+faststart", str(out)], check=True)
     return {"video": str(out), "seconds": round(total, 1), "scenes": len(scenes)}
 
