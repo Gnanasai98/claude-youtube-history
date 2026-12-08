@@ -51,18 +51,65 @@ def _scenes(slug: str):
     return _module(slug).SCENES
 
 
-def _with_captions(slug: str, i: int, scene, short: bool):
-    """Add word-by-word captions (default on for Shorts; scenes.py can set CAPTIONS = True/False)."""
-    on = getattr(_module(slug), "CAPTIONS", short)
-    wj = workspace() / "videos" / slug / "work" / f"p{i:02d}.words.json"
-    if on and wj.exists():
+def _words(slug: str, i: int):
+    """Voice timings of paragraph i in scene time, or None before the voice exists."""
+    work = workspace() / "videos" / slug / "work"
+    wj = work / f"p{i:02d}.words.json"
+    if not wj.exists():
+        return None
+    off = float((work / f"p{i:02d}.pre").read_text() or 0) if (work / f"p{i:02d}.pre").exists() else 0.0
+    return [(a + off, b + off, w) for a, b, w in json.loads(wj.read_text())]
+
+
+def _norm(w: str) -> str:
+    return "".join(ch for ch in w.lower() if ch.isalnum() or ch in ".$")
+
+
+def _cue_at(cue, words, dur):
+    """Share of the scene at which the phrase `cue` starts being spoken (None if not found)."""
+    want = [_norm(w) for w in str(cue).split()]
+    got = [_norm(w[2]) for w in words]
+    for k in range(len(got) - len(want) + 1):
+        if all(got[k + j].strip(".$").startswith(want[j].strip(".$")) for j in range(len(want))):
+            return max(0.0, (words[k][0] - 0.12) / dur)
+    print(f"warning: cue {cue!r} not found in the narration", file=sys.stderr)
+    return None
+
+
+def _augment(slug: str, i: int, scene, short: bool, dur: float | None = None):
+    """Everything the build adds to a scene: cue timing, the Ledger money tracker, word captions."""
+    mod = _module(slug)
+    words = _words(slug, i) if dur else None
+    if words:
+        for e in scene.els:
+            if getattr(e, "cue", None):
+                at = _cue_at(e.cue, words, dur)
+                if at is not None:
+                    shift = at - e.at
+                    e.at = at
+                    if e.until < 1.0:
+                        e.until = min(1.0, e.until + shift)
+    led = getattr(mod, "LEDGER", None)
+    if led and not short and i >= led.get("from", 0):
+        before = {"in": 0.0, "out": 0.0}
+        for s in mod.SCENES[led.get("from", 0):i]:
+            for side, amt, *_ in s.tally:
+                before[side] += amt
+        entries = []
+        for side, amt, lab, *rest in scene.tally:
+            at = rest[0] if rest else 0.3
+            if isinstance(at, str):
+                at = (_cue_at(at, words, dur) if words else None) or 0.3
+            entries.append((at, side, amt, lab))
+        card = next((e for e in scene.els if type(e).__name__ == "ChapterCard"), None)
+        from engine import Ledger
+        scene.els.append(Ledger(led.get("title", "THE LEDGER"), before, entries,
+                                fade=(i == led.get("from", 0)), at=card.until if card else 0.0))
+    on = getattr(mod, "CAPTIONS", short)
+    if on and words:
         from engine import Captions
-        off = float((workspace() / "videos" / slug / "work" / f"p{i:02d}.pre").read_text() or 0)
-        words = [(a + off, b + off, w) for a, b, w in json.loads(wj.read_text())]
         scene.els.append(Captions(words))
     return scene
-
-
 def _paragraphs(slug: str) -> list[str]:
     return [p.strip() for p in (episode_dir(slug) / "narration.txt").read_text().strip().split("\n\n") if p.strip()]
 
@@ -148,7 +195,7 @@ def _render(args):
     if short:
         os.environ["ELSE_FORMAT"] = "short"
     from engine import render_scene
-    render_scene(_with_captions(slug, i, _scenes(slug)[i], short), dur, out, seed=i)
+    render_scene(_augment(slug, i, _scenes(slug)[i], short, dur), dur, out, seed=i)
     return out
 
 
@@ -163,6 +210,7 @@ def stills(slug: str) -> Path:
     sheet = Image.new("RGB", (cols * tw, ((len(scenes) + cols - 1) // cols) * th))
     vig = engine.make_vignette()
     for i, s in enumerate(scenes):
+        s = _augment(slug, i, s, engine.H > engine.W)
         fr = engine.make_bg(s.accent).convert("RGBA")
         for e in s.els:
             e.draw(fr, 9.0, 10.0)
@@ -189,7 +237,8 @@ def thumb(slug: str) -> Path:
     return out
 
 
-def build(slug: str, only_stills: bool = False, only_thumb: bool = False) -> dict:
+def build(slug: str, only_stills: bool = False, only_thumb: bool = False, only: str | None = None) -> dict:
+    """only="30-36" renders just those scenes to <slug>-preview.mp4 (a quick look before the full render)."""
     st = episode.load(slug)
     if only_thumb:
         return {"thumbnail": str(thumb(slug))}
@@ -205,8 +254,13 @@ def build(slug: str, only_stills: bool = False, only_thumb: bool = False) -> dic
     v = channel().data["voice"]
     work = workspace() / "videos" / slug / "work"
     work.mkdir(parents=True, exist_ok=True)
+    sel = list(range(len(scenes)))
+    if only:
+        a, _, b = only.partition("-")
+        sel = list(range(int(a), int(b or a) + 1))
     parts, durs = [], []
-    for i, (p, sc) in enumerate(zip(paras, scenes)):
+    for i in sel:
+        p, sc = paras[i], scenes[i]
         mp3 = work / f"p{i:02d}.mp3"
         if not mp3.exists() or mp3.stat().st_size == 0 or not mp3.with_suffix(".words.json").exists():   # a failed call leaves an empty file
             for attempt in range(3):
@@ -228,39 +282,42 @@ def build(slug: str, only_stills: bool = False, only_thumb: bool = False) -> dic
     total = len(voice) / SR
     starts = np.cumsum([0.0] + durs[:-1])
     _write_wav(work / "voice.wav", voice)
-    hits = [starts[i] for i, s in enumerate(scenes) if s.chapter or short]
+    pick = [scenes[i] for i in sel]
+    hits = [starts[j] for j, s in enumerate(pick) if s.chapter or short]
     if short:   # a whoosh on every background cut inside a scene too, as in the owner-approved Short
-        for i, s in enumerate(scenes):
+        for j, s in enumerate(pick):
             for e in s.els:
                 if type(e).__name__ == "Reel":
-                    span = (e.until - e.at) * durs[i]
+                    span = (e.until - e.at) * durs[j]
                     n = max(1, int(round(span / e.beat)))
-                    hits += [starts[i] + e.at * durs[i] + k * span / n for k in range(1, n)]
-    _write_wav(work / "music.wav", _music(total, sorted(hits),
-                                               [starts[i] for i, s in enumerate(scenes)
-                                                if any(type(e).__name__ == "Counter" for e in s.els)]))
+                    hits += [starts[j] + e.at * durs[j] + k * span / n for k in range(1, n)]
+    dings = [starts[j] for j, s in enumerate(pick) if any(type(e).__name__ == "Counter" for e in s.els)]
+    dings += [starts[j] + (e[3] if len(e) > 3 and not isinstance(e[3], str) else 0.3) * durs[j]
+              for j, s in enumerate(pick) for e in s.tally]       # a ding when money lands on the Ledger
+    _write_wav(work / "music.wav", _music(total, sorted(hits), sorted(dings)))
 
     # chapter list for the description
     lines = ["0:00 Intro"]
-    for i, s in enumerate(scenes):
+    for i, s in enumerate(scenes if not only else []):
         if s.chapter:
             title = next((getattr(e, "title", None) for e in s.els
                           if type(e).__name__ == "ChapterCard"), None) or f"Chapter {s.chapter}"
             m, sec = divmod(int(starts[i]), 60)
-            lines.append(f"{m}:{sec:02d} {str(title).title()}")
-    (episode_dir(slug) / "chapters.txt").write_text("\n".join(lines) + "\n")
+            lines.append(f"{m}:{sec:02d} {str(title).capitalize()}")
+    if not only:
+        (episode_dir(slug) / "chapters.txt").write_text("\n".join(lines) + "\n")
 
-    jobs = [(slug, i, d, str(work / f"seg{i:02d}.mp4"), short) for i, d in enumerate(durs)]
+    jobs = [(slug, i, d, str(work / f"seg{i:02d}.mp4"), short) for i, d in zip(sel, durs)]
     with Pool(min(4, os.cpu_count() or 2)) as pool:
         segs = pool.map(_render, jobs, chunksize=1)
     (work / "list.txt").write_text("".join(f"file '{s}'\n" for s in segs))
-    out = workspace() / "videos" / slug / f"{slug}-upload.mp4"
+    out = workspace() / "videos" / slug / f"{slug}-{'preview' if only else 'upload'}.mp4"
     subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-f", "concat", "-safe", "0", "-i", str(work / "list.txt"),
                     "-i", str(work / "voice.wav"), "-i", str(work / "music.wav"), "-filter_complex",
                     "[2:a]volume=0.55[m];[1:a][m]amix=inputs=2:duration=first:normalize=0,loudnorm=I=-14:TP=-1.5:LRA=11[a]",
                     "-map", "0:v", "-map", "[a]", *_video_out(), "-c:a", "aac", "-b:a", "192k", "-ar", "48000",
                     "-movflags", "+faststart", str(out)], check=True)
-    return {"video": str(out), "seconds": round(total, 1), "scenes": len(scenes)}
+    return {"video": str(out), "seconds": round(total, 1), "scenes": len(sel)}
 
 
 def titles(n: int = 50) -> list[str]:
@@ -280,9 +337,10 @@ if __name__ == "__main__":
     ap.add_argument("slug", nargs="?")
     ap.add_argument("--stills", action="store_true")
     ap.add_argument("--thumb", action="store_true")
+    ap.add_argument("--only", help="render only scenes A-B to <slug>-preview.mp4")
     a = ap.parse_args()
     if a.what == "titles":
         t = titles()
         print(f"channel: {t[0]}"); print("\n".join(t[1:]))
     else:
-        print(json.dumps(build(episode.resolve(a.slug), a.stills, a.thumb)))
+        print(json.dumps(build(episode.resolve(a.slug), a.stills, a.thumb, a.only)))

@@ -129,8 +129,9 @@ def set_alpha(im, a):
 class El:
     """Element appearing at `at` (fraction of scene) and leaving at `until`."""
     anim = "up"
-    def __init__(self, at=0.0, until=1.0, pos=(W // 2, H // 2), anim=None):
+    def __init__(self, at=0.0, until=1.0, pos=(W // 2, H // 2), anim=None, cue=None):
         self.at, self.until, self.pos = at, until, pos
+        self.cue = cue   # a word or phrase of the narration: the build moves `at` to the moment it is spoken
         if anim:
             self.anim = anim
         self._cache = None
@@ -560,9 +561,14 @@ class ChapterCard(El):
         self.num, self.title = num, title
         self.a = text_sprite(num, "bold", 44, PINK, shadow=False)
         self.b = text_sprite(title, "black", 110, WHITE)
+        digits = "".join(ch for ch in num if ch.isdigit())
+        self.big = text_sprite(digits.zfill(2), "black", 620, (30, 26, 42), shadow=False) if digits else None
     def sprite(self, ta, dur_el):
         im = Image.new("RGBA", (W, H), (0, 0, 0, 255))
         p = ease(ta / 0.5)
+        if self.big is not None:
+            g = set_alpha(self.big, ease(ta / 0.8))
+            im.alpha_composite(g, (W // 2 - g.width // 2 + int(40 * (1 - ease(ta / 1.2))), H // 2 - g.height // 2))
         line_w = int(700 * p)
         d = ImageDraw.Draw(im)
         d.line((W / 2 - line_w / 2, H / 2 + 10, W / 2 + line_w / 2, H / 2 + 10), fill=PINK + (255,), width=4)
@@ -622,8 +628,55 @@ class Captions(El):
 
 # ---------- scene render ----------
 class Scene:
-    def __init__(self, els, accent=PINK, glitch=False, zoom=0.035, chapter=None):
+    """tally: money that lands on the Ledger in this scene, [("in"|"out", amount, label, cue_or_at), ...].
+    punch: change the picture at least every PUNCH_GAP s (default on for long videos)."""
+    def __init__(self, els, accent=PINK, glitch=False, zoom=0.035, chapter=None, tally=(), punch=None):
         self.els, self.accent, self.glitch, self.zoom, self.chapter = els, accent, glitch, zoom, chapter
+        self.tally = list(tally)
+        self.punch = (W > H) if punch is None else punch
+
+PUNCH_GAP = 4.5    # longest stretch with no visual change before the camera punches in
+PUNCH_ZOOM = 1.07
+
+def _is_bg(e):
+    return type(e).__name__ == "Reel" or (type(e).__name__ == "Photo" and e.full)
+
+def change_times(scene, dur):
+    """Seconds at which something new appears on screen (elements, reel cuts)."""
+    ts = {0.0}
+    for e in scene.els:
+        if type(e).__name__ in ("Captions", "Ledger"):
+            continue
+        ts.add(e.at * dur)
+        if type(e).__name__ == "Reel":
+            span = (e.until - e.at) * dur
+            n = max(1, int(round(span / e.beat)))
+            ts.update(e.at * dur + k * span / n for k in range(1, n))
+    return sorted(t for t in ts if t < dur)
+
+def punch_times(scene, dur):
+    if not scene.punch:
+        return []
+    ts, out = change_times(scene, dur) + [dur], []
+    for a, b in zip(ts, ts[1:]):
+        if b - a > PUNCH_GAP:
+            k = int((b - a) // 3.6)
+            out += [a + (b - a) * j / (k + 1) for j in range(1, k + 1)]
+    return out
+
+def _punch_scale(t, punches):
+    passed = [p for p in punches if p <= t]
+    lvl = len(passed) % 2
+    cur, prev = (PUNCH_ZOOM if lvl else 1.0), (1.0 if lvl else PUNCH_ZOOM)
+    if not passed:
+        return 1.0
+    k = ease((t - passed[-1]) / 0.14)
+    return prev + (cur - prev) * k
+
+def _zoom_frame(fr, z):
+    cw, ch = W / z, H / z
+    box = ((W - cw) / 2, (H - ch) / 2, (W + cw) / 2, (H + ch) / 2)
+    return fr.resize((W, H), Image.LANCZOS, box=box)
 
 _bg_cache = {}
 def render_scene(scene, dur, out_path, seed=0):
@@ -638,6 +691,7 @@ def render_scene(scene, dur, out_path, seed=0):
                              "-tune", "animation", "-profile:v", "high", "-pix_fmt", "yuv420p", "-r", str(FPS), out_path],
                             stdin=subprocess.PIPE)
     rng = random.Random(seed)
+    punches = punch_times(scene, dur)
     for i in range(n):
         t = i / FPS
         # camera: slow push-in on the background only, so text and graphics stay pixel-sharp
@@ -647,7 +701,19 @@ def render_scene(scene, dur, out_path, seed=0):
             fr = bg.crop((int((W - cw) / 2), int((H - ch) / 2), int((W + cw) / 2), int((H + ch) / 2))).resize((W, H), Image.BICUBIC)
         else:
             fr = bg.copy()
-        for e in scene.els:
+        bgs = [e for e in scene.els if _is_bg(e)]
+        hud = [e for e in scene.els if type(e).__name__ in ("Ledger", "Captions")]
+        fgs = [e for e in scene.els if not _is_bg(e) and e not in hud]
+        z2 = _punch_scale(t, punches)
+        for e in bgs:
+            e.draw(fr, t, dur)
+        if bgs and z2 > 1.001:          # punch the picture only, so text stays pixel-sharp
+            fr = _zoom_frame(fr, z2)
+        for e in fgs:
+            e.draw(fr, t, dur)
+        if not bgs and z2 > 1.001:      # no picture: punch the whole frame
+            fr = _zoom_frame(fr, z2)
+        for e in hud:                   # tracker and captions never move
             e.draw(fr, t, dur)
         fr.alpha_composite(grain)
         fr.alpha_composite(vig)
@@ -763,3 +829,277 @@ class Reel(El):
         elif self.flash and k > 0 and tb < 2.5 / FPS:
             im = Image.blend(im, Image.new("RGB", (W, H), (255, 255, 255)), 0.35 if tb < 1.0 / FPS else 0.15)
         frame.paste(im.convert("RGBA"), (0, 0))
+
+# ---------- The Else signature elements ----------
+MONEY = GREEN
+
+def money(v, signed=False):
+    """$1.50, $40M, $5.9B, $1.2T: how the channel writes money on screen."""
+    a = abs(v)
+    if a >= 1e12:
+        t = f"{a / 1e12:.1f}T"
+    elif a >= 1e9:
+        t = f"{a / 1e9:.1f}B" if a < 1e11 else f"{a / 1e9:.0f}B"
+    elif a >= 1e6:
+        t = f"{a / 1e6:.0f}M"
+    elif a >= 1e3:
+        t = f"{a / 1e3:.0f}K"
+    else:
+        t = f"{a:,.2f}"
+    t = t.replace(".0B", "B").replace(".0T", "T")
+    sign = ("-" if v < 0 else "+") if signed else ("-" if v < 0 else "")
+    return f"{sign}${t}"
+
+
+class Ledger(El):
+    """The money tracker: a corner ledger of money IN and OUT in the story so far, on every scene.
+    The build adds it: totals carried from earlier scenes, this scene's tally entries land at their cue."""
+    anim = "none"
+    PW, PH = 380, 150
+
+    def __init__(self, title, before, entries, fade=False, **kw):
+        kw.setdefault("pos", (W - 36 - self.PW // 2, 30 + self.PH // 2))
+        super().__init__(**kw)
+        self.title, self.before, self.entries, self.fade = title, before, entries, fade   # entries: [(at, side, amount, label)]
+        self._cache = {}
+
+    def _values(self, t, dur):
+        v = dict(self.before)
+        last = None
+        for at, side, amt, lab in self.entries:
+            te = at * dur
+            if t >= te:
+                p = ease_io((t - te) / 1.3)
+                v[side] = v.get(side, 0) + amt * p
+                last = (te, side, amt, lab)
+        return v, last
+
+    def _panel(self, vin, vout, flash):
+        key = (money(vin), money(vout), flash)
+        if key in self._cache:
+            return self._cache[key]
+        w, h = self.PW, self.PH
+        im = Image.new("RGBA", (w + 30, h + 30), (0, 0, 0, 0))
+        sh = Image.new("RGBA", im.size, (0, 0, 0, 0))
+        ImageDraw.Draw(sh).rounded_rectangle((15, 21, w + 15, h + 21), 22, fill=(0, 0, 0, 150))
+        im.alpha_composite(sh.filter(ImageFilter.GaussianBlur(9)))
+        d = ImageDraw.Draw(im)
+        border = {"in": MONEY, "out": RED}.get(flash, (70, 64, 90))
+        d.rounded_rectangle((15, 15, w + 15, h + 15), 22, fill=(18, 16, 26, 232), outline=border + (255,), width=3)
+        d.ellipse((38, 38, 52, 52), fill=MONEY + (255,))
+        d.text((64, 45), self.title, font=font("bold", 26), fill=GRAY + (255,), anchor="lm")
+        for i, (lab, val, col) in enumerate((("IN", vin, MONEY), ("OUT", vout, RED))):
+            y = 98 + i * 44
+            d.text((40, y), lab, font=font("bold", 28), fill=col + (255,), anchor="lm")
+            d.text((w - 8, y), money(val), font=font("black", 44), fill=WHITE + (255,), anchor="rm")
+        self._cache[key] = im
+        return im
+
+    def draw(self, frame, t, dur):
+        t0 = self.at * dur
+        if t < t0:
+            return
+        v, last = self._values(t, dur)
+        flash = last[1] if last and t - last[0] < 1.6 else None
+        sp = self._panel(v.get("in", 0), v.get("out", 0), flash)
+        if self.fade or self.at > 0:
+            sp = set_alpha(sp, ease((t - t0) / 0.4))
+        x, y = self.pos
+        frame.alpha_composite(sp, (int(x - sp.width / 2), int(y - sp.height / 2)))
+        if last and t - last[0] < 3.2:      # the "+$5.9B membership fees" pill under the panel
+            te, side, amt, lab = last
+            k = ease((t - te) / 0.35) * ease((last[0] + 3.2 - t) / 0.3)
+            col = MONEY if side == "in" else RED
+            key = ("pill", side, amt, lab)
+            if key not in self._cache:
+                txt = f"{money(amt if side == 'in' else -amt, True)}  {lab}"
+                f = font("black", 34)
+                pw = int(f.getlength(txt)) + 50
+                pill = rrect((pw, 62), col + (255,), 31)
+                ImageDraw.Draw(pill).text((pw / 2, 31), txt, font=f, fill=DARK + (255,), anchor="mm")
+                self._cache[key] = pill
+            pill = set_alpha(self._cache[key], k)
+            px = int(W - 36 - pill.width)
+            py = int(y + sp.height / 2 + 4 - (1 - k) * 20)
+            frame.alpha_composite(pill, (px, py))
+
+
+def _bezier(a, b, bend, n=48):
+    (x0, y0), (x2, y2) = a, b
+    dx, dy = x2 - x0, y2 - y0
+    cx, cy = (x0 + x2) / 2 - dy * bend, (y0 + y2) / 2 + dx * bend
+    return [((1 - u) ** 2 * x0 + 2 * (1 - u) * u * cx + u * u * x2, (1 - u) ** 2 * y0 + 2 * (1 - u) * u * cy + u * u * y2)
+            for u in (i / (n - 1) for i in range(n))]
+
+
+class Flow(El):
+    """Signature money-flow diagram: boxes joined by curved arrows, with $ coins streaming along them.
+    nodes: {key: (label, sub, (fx, fy))}, fx/fy 0..1 inside the w x h box.
+    links: [(src, dst, label, weight)], weight 1..3 = arrow thickness and coin density; they draw one by one
+    every `step` s (or at their own cue: a 5th item, the share of the scene)."""
+    anim = "none"
+
+    def __init__(self, nodes, links, w=1700, h=720, step=1.0, color=MONEY, bend=0.18, **kw):
+        super().__init__(**kw)
+        self.nodes, self.links, self.w, self.h, self.step, self.color, self.bend = nodes, links, w, h, step, color, bend
+        self._boxes, self._paths = None, None
+        rr = 15
+        c = Image.new("RGBA", (2 * rr + 4, 2 * rr + 4), (0, 0, 0, 0))
+        dc = ImageDraw.Draw(c)
+        dc.ellipse((2, 2, 2 * rr + 2, 2 * rr + 2), fill=(255, 214, 10, 255), outline=(170, 120, 0, 255), width=2)
+        dc.text((rr + 2, rr + 2), "$", font=font("black", 22), fill=(90, 60, 0, 255), anchor="mm")
+        self.coin = c
+
+    def _layout(self):
+        self._boxes = {}
+        for k, (lab, sub, (fx, fy)) in self.nodes.items():
+            ft, fs = font("black", 44), font("semi", 28)
+            bw = int(max(ft.getlength(lab), fs.getlength(sub) if sub else 0)) + 70
+            bw = max(bw, 260)
+            bh = 104 if sub else 84
+            im = rrect((bw, bh), CARD + (245,), 20, border=(90, 82, 115, 255), bw=3)
+            d = ImageDraw.Draw(im)
+            d.text((bw / 2, 44 if sub else bh / 2), lab, font=ft, fill=WHITE + (255,), anchor="mm")
+            if sub:
+                d.text((bw / 2, 80), sub, font=fs, fill=GRAY + (255,), anchor="mm")
+            cx = 20 + bw / 2 + fx * (self.w - 40 - bw)      # boxes stay inside the diagram
+            cy = 20 + bh / 2 + fy * (self.h - 40 - bh)
+            self._boxes[k] = (cx, cy, bw, bh, im)
+        self._paths = []
+        for ln in self.links:
+            a, b = self._boxes[ln[0]], self._boxes[ln[1]]
+            pa, pb = self._edge(a, b), self._edge(b, a)
+            self._paths.append(_bezier(pa, pb, self.bend if ln[0] < ln[1] or True else -self.bend))
+
+    @staticmethod
+    def _edge(a, b):
+        (ax, ay, aw, ah, _), (bx, by, _, _, _) = a, b
+        dx, dy = bx - ax, by - ay
+        if dx == dy == 0:
+            return ax, ay
+        k = min((aw / 2 + 14) / abs(dx) if dx else 1e9, (ah / 2 + 14) / abs(dy) if dy else 1e9)
+        return ax + dx * k, ay + dy * k
+
+    def _times(self, dur_el):
+        out = []
+        for i, ln in enumerate(self.links):
+            out.append(ln[4] * dur_el if len(ln) > 4 else 0.5 + i * self.step)
+        return out
+
+    def sprite(self, ta, dur_el):
+        if self._boxes is None:
+            self._layout()
+        im = Image.new("RGBA", (self.w, self.h), (0, 0, 0, 0))
+        d = ImageDraw.Draw(im)
+        times = self._times(dur_el)
+        shown = {}
+        for i, ln in enumerate(self.links):
+            shown.setdefault(ln[0], times[i] - 0.4)
+            shown[ln[0]] = min(shown[ln[0]], times[i] - 0.4)
+        first = min(times) if times else 0
+        for i, ln in enumerate(self.links):      # a box the money flows into appears when its arrow lands
+            if ln[1] not in shown:
+                shown[ln[1]] = 1e9
+        for k in self.nodes:
+            shown.setdefault(k, first)
+        labels = []
+        for i, ln in enumerate(self.links):
+            src, dst, lab, wt = ln[:4]
+            p = ease((ta - times[i]) / 0.7)
+            if p <= 0:
+                continue
+            pts = self._paths[i]
+            k = max(2, int(len(pts) * p))
+            seg = pts[:k]
+            col = self.color
+            d.line(seg, fill=col + (60,), width=int(14 + 8 * wt), joint="curve")
+            d.line(seg, fill=col + (235,), width=int(5 + 3 * wt), joint="curve")
+            if p >= 0.98:
+                (x1, y1), (x2, y2) = pts[-4], pts[-1]
+                ang = math.atan2(y2 - y1, x2 - x1)
+                L, Wd = 30 + 4 * wt, 18 + 3 * wt
+                tip = (x2, y2)
+                l = (x2 - L * math.cos(ang) + Wd * math.sin(ang), y2 - L * math.sin(ang) - Wd * math.cos(ang))
+                r = (x2 - L * math.cos(ang) - Wd * math.sin(ang), y2 - L * math.sin(ang) + Wd * math.cos(ang))
+                d.polygon([tip, l, r], fill=col + (255,))
+                n = 2 + 2 * int(wt)
+                for j in range(n):
+                    u = ((ta - times[i]) * 0.42 + j / n) % 1.0
+                    x, y = pts[int(u * (len(pts) - 1))]
+                    im.alpha_composite(self.coin, (int(x - self.coin.width / 2), int(y - self.coin.height / 2)))
+            if lab and p > 0.45:
+                mx, my = pts[len(pts) // 2]
+                labels.append((mx, my, lab, ease((p - 0.45) / 0.4)))
+        for i, ln in enumerate(self.links):
+            if ta >= times[i] + 0.55:
+                shown[ln[1]] = min(shown.get(ln[1], 1e9), times[i] + 0.55)
+        for k, (cx, cy, bw, bh, box) in self._boxes.items():
+            t0 = shown.get(k, 1e9)
+            if ta < t0:
+                continue
+            a = ease((ta - t0) / 0.35)
+            s = 0.85 + 0.15 * a
+            b = box if s > 0.995 else box.resize((int(bw * s), int(bh * s)), Image.BILINEAR)
+            im.alpha_composite(set_alpha(b, a), (int(cx - b.width / 2), int(cy - b.height / 2)))
+        for mx, my, lab, a in labels:
+            f = font("black", 40)
+            pw = int(f.getlength(lab)) + 44
+            pill = rrect((pw, 60), (12, 40, 26, 240), 30, border=self.color + (255,), bw=3)
+            ImageDraw.Draw(pill).text((pw / 2, 30), lab, font=f, fill=self.color + (255,), anchor="mm")
+            im.alpha_composite(set_alpha(pill, a), (int(mx - pw / 2), int(my - 30)))
+        return im
+
+
+class Line(El):
+    """Self-drawing line chart; the value tag rides the tip and counts as it climbs.
+    series: [(name, colour, [v0, v1, ...])], xlabels: one per point; fmt: callable or format string."""
+    anim = "none"
+
+    def __init__(self, series, xlabels, fmt=money, w=1500, h=640, draw_t=2.4, ymin=0, ymax=None, **kw):
+        super().__init__(**kw)
+        self.series, self.xlabels, self.w, self.h, self.draw_t = series, xlabels, w, h, draw_t
+        self.fmt = fmt if callable(fmt) else fmt.format
+        self.ymin = ymin
+        self.ymax = ymax or max(max(v) for _, _, v in series) * 1.18
+
+    def sprite(self, ta, dur_el):
+        w, h = self.w, self.h
+        L, R, T, B = 40, 240, 30, 90
+        im = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+        d = ImageDraw.Draw(im)
+        n = len(self.xlabels)
+        X = lambda i: L + (w - L - R) * i / max(1, n - 1)
+        Y = lambda v: T + (h - T - B) * (1 - (v - self.ymin) / (self.ymax - self.ymin))
+        ga = int(255 * ease(ta / 0.4))
+        for g in range(1, 4):
+            y = T + (h - T - B) * g / 4
+            d.line((L, y, w - R, y), fill=(255, 255, 255, int(ga * 0.08)), width=2)
+        d.line((L, h - B, w - R, h - B), fill=(255, 255, 255, int(ga * 0.5)), width=3)
+        for i, xl in enumerate(self.xlabels):
+            d.text((X(i), h - B + 44), xl, font=font("bold", 34), fill=GRAY + (ga,), anchor="mm")
+        p = ease_io((ta - 0.3) / self.draw_t)
+        for si, (name, col, vals) in enumerate(self.series):
+            f = p * (n - 1)
+            k = int(f)
+            pts = [(X(i), Y(vals[i])) for i in range(min(k + 1, n))]
+            if k < n - 1:
+                u = f - k
+                v = vals[k] + (vals[k + 1] - vals[k]) * u
+                pts.append((X(k + u), Y(v)))
+            else:
+                v = vals[-1]
+            if p <= 0:
+                continue
+            if len(pts) > 1:
+                d.line(pts, fill=col + (55,), width=22, joint="curve")
+                d.line(pts, fill=col + (255,), width=8, joint="curve")
+            for i in range(min(k + 1, n)):
+                x, y = X(i), Y(vals[i])
+                d.ellipse((x - 9, y - 9, x + 9, y + 9), fill=col + (255,))
+            x, y = pts[-1]
+            d.ellipse((x - 16, y - 16, x + 16, y + 16), fill=WHITE + (255,), outline=col + (255,), width=5)
+            tag = self.fmt(v)
+            d.text((x + 30, y), tag, font=font("black", 54), fill=col + (255,), anchor="lm")
+            if p >= 1 and name:
+                d.text((x + 30, y + 46), name, font=font("semi", 28), fill=GRAY + (255,), anchor="lm")
+        return im

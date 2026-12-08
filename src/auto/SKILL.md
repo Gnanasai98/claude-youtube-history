@@ -81,6 +81,13 @@ Episode folder `DIR` = `$PP_WORKSPACE/scripts/<slug>/`. Channel files = `src/cha
     counts up in the first second as it is spoken; a moving background in every scene (clips and real
     candle charts, cut every 1.5 s, a whoosh on each cut); word-by-word captions; ding on every number.
     Every daily Short follows this.
+    **Owner-approved long-video signature style (2026-12-08, the Costco preview):** every long video uses
+    all of these (elements in `references/elements.md`): `LEDGER` money tracker in scenes.py, with a `tally`
+    on every scene where money moves in or out of the story; at least 3 `Flow` money diagrams (wherever money
+    passes between parties); every spoken number is a `Counter`, `Bars` or `Line` with `cue=` on the word;
+    a new picture or element at least every 4.5 s (Reels, cues; punch-ins fill the rest); top-right corner
+    kept clear for the Ledger. Before the full render, `auto build <slug> --only A-B` on one chapter and
+    check a few frames.
 12. `python pp.py auto build <slug> --stills` and look at `stills.jpg` once ([COST-06]): fix overlaps, empty
     frames, cut-off text. Then `python pp.py auto build <slug>`: it renders 1080p 30 fps and writes a
     1440p upload master (2560x1440, Short 1440x2560) so YouTube serves its sharper codec.
