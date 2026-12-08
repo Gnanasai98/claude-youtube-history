@@ -33,7 +33,8 @@ Episode folder `DIR` = `$PP_WORKSPACE/scripts/<slug>/`. Channel files = `src/cha
 1. If `YT_CLIENT_ID`, `YT_CLIENT_SECRET` or `YT_REFRESH_TOKEN` is empty, stop and report it.
 2. `python pp.py auto titles` (avoid repeats). `invalid_grant` = weekly token expired: stop and report
    "re-run get_token.py on your PC and update YT_REFRESH_TOKEN".
-3. Demand: `python pp.py yt search` on the competitors in `channel.toml` (last 30 days) and web search for
+3. **Queued topic first:** if `src/channels/the-else/topic_queue.md` has a row for today's date (IST) and
+   this format, use its title and notes and skip the search below. Otherwise, demand: `python pp.py yt search` on the competitors in `channel.toml` (last 30 days) and web search for
    this week's business news (if `yt search` says the API key is missing, use web search
    and the competitors' channel pages instead). Score 5 candidates with `src/ideas/references/ideate.md` (demand, outlier
    evidence, timeliness, fit with `style_guide.md`) and take the best one not already on the channel.
