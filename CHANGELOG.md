@@ -2,6 +2,7 @@
 
 One dated line per change to rules, skills, docs or structure. Newest first. Name the rule IDs touched.
 
+- 2026-12-09: `auto pics` falls back to Commons search pages + Special:FilePath when the API is rate-limited (429) or returns nothing; `money(0)` shows "$0".
 - 2026-12-08: The Else long-video signature style (owner-approved, now standard in `src/auto/SKILL.md` step 11): Ledger money tracker, Flow money diagram, Line chart, spoken-word `cue`s, auto punch-ins every 4.5 s, numbered chapter cards, `auto build --only A-B` previews.
 - 2026-12-08: `src/channels/the-else/topic_queue.md`: owner-picked topics by date; `/auto` step 1.3 reads it first. Long videos move to odd days (first: Nvidia, 9 Dec).
 - 2026-12-08: `src/auto/SKILL.md` maps every `/auto` step to the YouTube skills (/ideate, /seo, /hook, /script, yt-script, /thumbnail, /metadata, /publish) at the owner's request.

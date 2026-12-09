@@ -845,7 +845,7 @@ def money(v, signed=False):
     elif a >= 1e3:
         t = f"{a / 1e3:.0f}K"
     else:
-        t = f"{a:,.2f}"
+        t = f"{a:,.2f}" if a >= 0.005 else "0"
     t = t.replace(".0B", "B").replace(".0T", "T")
     sign = ("-" if v < 0 else "+") if signed else ("-" if v < 0 else "")
     return f"{sign}${t}"

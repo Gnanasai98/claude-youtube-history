@@ -10,6 +10,7 @@ from __future__ import annotations
 import json
 import re
 import sys
+import urllib.error
 import urllib.parse
 import urllib.request
 from pathlib import Path
@@ -32,7 +33,64 @@ def _clean(html: str) -> str:
     return re.sub(r"<[^>]+>", "", html or "").strip()[:80]
 
 
+def _raw_meta(title: str) -> tuple[str, str]:
+    """Licence and author from a file page's wikitext (used when the API is rate-limited)."""
+    raw = _get("https://commons.wikimedia.org/w/index.php?" + urllib.parse.urlencode({"title": title, "action": "raw"})).decode("utf8", "ignore")
+    low = raw.lower()
+    lic = next((t for t in re.findall(r"\{\{\s*(?:self\s*\|\s*)?((?:cc[- ]by[^|}]*|cc-zero|cc0|pd[^|}]*))", low)), "")
+    if lic.startswith("cc-zero"):
+        lic = "cc0"
+    lic = lic.replace("-", " ") if lic.startswith("cc") else ("public domain" if lic.startswith("pd") else lic)
+    m = re.search(r"\|\s*author\s*=\s*([^\n|]+)", raw, re.I)
+    author = re.sub(r"\[\[[^|\]]*\|([^\]]+)\]\]", r"\1", m.group(1)) if m else "unknown"
+    return lic, re.sub(r"[\[\]{}]", "", author).strip()[:80]
+
+
+def _fetch_html(slug: str, query: str, n: int) -> list[str]:
+    """Fallback when the API answers 429: Special:Search for file titles, Special:FilePath for the image."""
+    import io
+    from PIL import Image
+    html = _get("https://commons.wikimedia.org/w/index.php?" + urllib.parse.urlencode(
+        {"search": f"{query} filetype:bitmap", "title": "Special:Search", "ns6": 1, "fulltext": 1, "limit": n * 4})).decode("utf8", "ignore")
+    titles = list(dict.fromkeys(re.findall(r'title="(File:[^"]+\.(?:jpe?g|png))"', html, re.I)))
+    out_dir = episode_dir(slug) / "pics"
+    out_dir.mkdir(parents=True, exist_ok=True)
+    stem = re.sub(r"[^a-z0-9]+", "_", query.lower()).strip("_")[:30]
+    saved, credits = [], []
+    for t in titles:
+        if len(saved) >= n:
+            break
+        try:
+            lic, author = _raw_meta(t)
+            if not lic.startswith(OK_LICENCES):
+                continue
+            data = _get("https://commons.wikimedia.org/wiki/Special:FilePath/" + urllib.parse.quote(t[5:]) + "?width=2560")
+            im = Image.open(io.BytesIO(data))
+            if im.width < 1600:
+                continue
+            dst = out_dir / f"{stem}_{len(saved) + 1}.jpg"
+            im.convert("RGB").save(dst, quality=92)
+        except Exception:  # noqa: BLE001
+            continue
+        saved.append(str(dst))
+        credits.append(f"{dst.name} | {author} | {lic} | https://commons.wikimedia.org/wiki/{urllib.parse.quote(t.replace(' ', '_'))}")
+    if credits:
+        with open(episode_dir(slug) / "credits.txt", "a") as f:
+            f.write("\n".join(credits) + "\n")
+    return saved
+
+
 def fetch(slug: str, query: str, n: int = 6) -> list[str]:
+    try:
+        got = _fetch_api(slug, query, n)
+    except urllib.error.HTTPError as e:
+        if e.code != 429:      # Commons rate-limits the API per IP; the plain pages still work
+            raise
+        got = []
+    return got or _fetch_html(slug, query, n)
+
+
+def _fetch_api(slug: str, query: str, n: int = 6) -> list[str]:
     q = {"action": "query", "format": "json", "generator": "search", "gsrsearch": f"{query} filetype:bitmap",
          "gsrnamespace": 6, "gsrlimit": n * 3, "prop": "imageinfo", "iiprop": "url|extmetadata|size",
          "iiurlwidth": 2560}
