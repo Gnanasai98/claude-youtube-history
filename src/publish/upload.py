@@ -90,6 +90,11 @@ def upload(slug: str, confirm: bool) -> dict:
     consume_quota("videos.insert")
     thumb = meta.get("thumbnail")
     if thumb and Path(thumb).exists():
+        if Path(thumb).stat().st_size > 2_000_000:  # YouTube's thumbnail limit is 2 MB
+            from PIL import Image
+            jpg = Path(thumb).with_suffix(".upload.jpg")
+            Image.open(thumb).convert("RGB").save(jpg, quality=92)
+            thumb = str(jpg)
         yt.thumbnails().set(videoId=vid, media_body=MediaFileUpload(thumb)).execute()
     studio = f"https://studio.youtube.com/video/{vid}/edit"
     episode.advance(slug, "published", f"uploaded private: {studio}")

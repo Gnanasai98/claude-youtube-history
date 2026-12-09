@@ -84,9 +84,25 @@ covered by the shot.
 
 ## 6. Thumbnails
 
-One subject, drawn in Engraved as the face on a banknote (line-engraved portrait or product in an oval),
-with one huge Money Noir number in money green across it and at most three words. Dark green desk
-background. No stock photo left untreated.
+Every The Else upload, long or Short, ships with a YouTube-grade thumbnail rendered in code and set
+on the video at upload (owner, 2026-12-09). **80/20:** 80% matches the video's art (the same Engraved
+subject, inks, palette and paper as in the video), 20% is a thumbnail-only twist that makes it pop (a
+bigger number, a tilt, a stamp, one hook word). Approved example: `thumbnail-example.jpg`; code:
+`sample/thumb_short.py`.
+
+- **Subject:** one thing, drawn in Engraved as the face on a banknote (engraved portrait or product in
+  an oval), lying tilted 5 to 9 degrees on the dark green desk with a soft light pool and a drop shadow.
+- **Number:** one huge Money Noir number in money green with a thick ink stroke and drop shadow. Leave
+  the same number off the subject so it never shows twice.
+- **Words:** at most three, besides the number: one red rubber stamp (e.g. "SINCE 1985") placed on
+  blank paper, never over printed text, and at most one paper-white hook word (e.g. "WHY?").
+- **Sizes:** 1280x720 for every video. A Short also gets a 1080x1920 cover with the same parts stacked
+  (number on top, subject in the middle), no text in the bottom 350 px. Draw at 2x, then downsize.
+- **Check before upload:** view it at 320x180 and at 101x180. The number and the stamp must still read,
+  nothing may be cut off at the edges, and no two text items may overlap.
+- **Upload:** JPEG under 2 MB. Set it in the same run as the upload (`metadata.json` `"thumbnail"`), with
+  the final title and tags already set: the upload token cannot edit a video afterwards.
+- No stock photo left untreated.
 
 ## 7. Shorts
 
@@ -94,7 +110,8 @@ Shorts use Four Inks too (owner, 2026-12-09). Same inks, tags, transitions and c
 vertical worlds for 1080x1920: banknotes stand upright, ledger charts run tall, comic pages stack
 three panels. Captions sit at y ≈ 1400, above the Shorts UI; keep text out of the bottom 350 px and
 the right 120 px. Open on the hook's number inside 1 s, switch ink every 3 to 8 s, and end on a frame
-that loops back to the first. Reference: the Costco hot dog Short (`the-else/shorts/2026-12-09-costco-hot-dog/`
+that loops back to the first. Title: the hook title, then three hashtags, e.g. "Why Costco Will
+NEVER Raise the $1.50 Hot Dog #costco #shorts #business" (100 characters max). Reference: the Costco hot dog Short (`the-else/shorts/2026-12-09-costco-hot-dog/`
 in the project files).
 
 ## 8. Sound
