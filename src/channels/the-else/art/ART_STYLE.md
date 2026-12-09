@@ -1,6 +1,6 @@
 # The Else house art style: Four Inks
 
-The owner picked this look for every long The Else video on 2026-12-09, after seeing the 20 s Costco
+The owner picked this look for every The Else video, long and Short, on 2026-12-09, after seeing the 20 s Costco
 sample. **The art style follows the narration.** Each line of the script is tagged by what it does, and
 that tag decides which of four "inks" draws it. A moving 3D camera carries the viewer between them.
 
@@ -88,7 +88,16 @@ One subject, drawn in Engraved as the face on a banknote (line-engraved portrait
 with one huge Money Noir number in money green across it and at most three words. Dark green desk
 background. No stock photo left untreated.
 
-## 7. Facts on screen
+## 7. Shorts
+
+Shorts use Four Inks too (owner, 2026-12-09). Same inks, tags, transitions and captions, drawn on
+vertical worlds for 1080x1920: banknotes stand upright, ledger charts run tall, comic pages stack
+three panels. Captions sit at y ≈ 1400, above the Shorts UI; keep text out of the bottom 350 px and
+the right 120 px. Open on the hook's number inside 1 s, switch ink every 3 to 8 s, and end on a frame
+that loops back to the first. Reference: the Costco hot dog Short (`the-else/shorts/2026-12-09-costco-hot-dog/`
+in the project files).
+
+## 8. Facts on screen
 
 Every number on screen comes from the episode factsheet with its year. Inflation math uses CPI-U and
 says "if it tracked inflation". Real people are shown only in real photos with their name and role.
