@@ -97,7 +97,14 @@ the right 120 px. Open on the hook's number inside 1 s, switch ink every 3 to 8 
 that loops back to the first. Reference: the Costco hot dog Short (`the-else/shorts/2026-12-09-costco-hot-dog/`
 in the project files).
 
-## 8. Facts on screen
+## 8. Sound
+
+The voice leads. Clean it (high-pass 80 Hz, light presence boost), compress it and bring the voice
+alone to -14 LUFS. Effects (whooshes on transitions, thuds on stamps, soft pops on labels) sit about
+16 to 20 dB under the voice and duck under it; never normalise the whole mix so effects pull the voice
+down. Final true peak at -1 dB or lower. Reference mix: `full-story/mixaudio2.py` in the Short's folder.
+
+## 9. Facts on screen
 
 Every number on screen comes from the episode factsheet with its year. Inflation math uses CPI-U and
 says "if it tracked inflation". Real people are shown only in real photos with their name and role.
