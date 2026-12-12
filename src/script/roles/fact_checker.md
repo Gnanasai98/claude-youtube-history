@@ -8,6 +8,8 @@ supported, unsupported (not in the factsheet and you could not verify it), wrong
 Also check:
 - Skit lines must not attribute invented words to a real named person ("must").
 - Facts under a skit must be real.
+- Each module's explanation (the hidden mechanism) must be sourced; a disputed cause said as settled is "must".
+- The `[LOOP]` question and its `[PAYOFF]` answer must be true for the facts given.
 - `[QUOTE]` lines must be real, sourced, under 15 words and correctly attributed.
 - Numbers shrunk to human size must be computed correctly; show the maths in "problem".
 - Where sources disagree, the script should use the majority figure; flag it for the owner.

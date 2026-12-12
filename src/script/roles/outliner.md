@@ -1,17 +1,21 @@
 # Role: Outliner
 
-Inputs: {DIR}/factsheet.md and {CHANNEL}/style_guide.md. Title: {TITLE}.
+Inputs: {DIR}/factsheet.md, {CHANNEL}/style_guide.md (section "Story architecture") and
+`src/script/references/story-architecture.md` (templates). Title: {TITLE}.
 
 Write `{DIR}/outline.md`:
-- Cold open (2 to 3 sentences): the first-frame image, the twist by word 40, the question said out loud, the tease of number 1, and where `[TITLE]` lands (100 to 200 words in).
-- The running gag or prop: where it is planted, its 2+ returns, and how the last return changes its meaning.
-- Skit slots: one every 45 to 75 s (about every 110 to 190 words), the first inside 60 s. Note the topic of each.
-- Trust line and roadmap (one line each, or "skip").
-- For each segment, in order: the entry scene (person, place, year, action), 3 to 5 story beats with their fact numbers from the factsheet, the filmable image, the `[STAMP]`, the number to shrink to human size, the drawable analogy (if needed), the skit idea, the open loop or hand-off into the next segment, and a word budget.
-- Where the subscribe line goes (after an emotional beat, about 60% through).
-- The **re-hook at about 60%**: one or two lines that make what is left feel like the best part (it can sit next to the subscribe line).
-- A **retention risk map**: at least 3 places a viewer is likely to leave (word position and why), each with its fix.
-- The ending callback.
-- The ending: return to the opening image and name what is still unknown.
-- Total word budget: the length chosen at the gate (1,200 / 1,500 / 1,800, plus or minus 5%); 1,500 if none was chosen.
-Order segments for retention: a strong number 7 (the first one people see), a dip allowed in the middle, and the best two last.
+- **Frame:** the common belief (one sentence) and its contradiction (one sentence); the central question the
+  video answers; the promise line; where `[TITLE]` lands (100 to 250 words in).
+- **Open loop:** the fact-based question, the module it is planted in (by the end of module two), and the module
+  whose facts answer it in the ending.
+- **Module table**, one row per story, in running order, with columns:
+  mechanism (one line; no two neighbours alike) · opening type (no two neighbours alike, no type over a third) ·
+  transition line (closes the last mechanism, challenges the next assumption) · the eight steps in note form
+  (scene + `[STAMP]` + named person, expectation, trigger, escalation, stakes, mystery question, explanation,
+  takeaway) with fact numbers from the factsheet · "you" sentence or none · everyday analogy · contrast anchor ·
+  filmable image · optional skit topic (light stories only) · word budget.
+- **Order:** strongest proof of the contradiction first, a dip allowed mid-video, best two last.
+- **Subscribe line and re-hook:** where they sit (about 60%, after an emotional beat) and the re-hook wording.
+- **Retention risk map:** at least 3 places a viewer is likely to leave (word position and why), each with its fix.
+- **Ending:** the loop question asked again and its answer, the final reframing fact, the comment question.
+- **Total word budget:** the length chosen at the gate (1,200 / 1,500 / 1,800, plus or minus 5%); 1,500 if none.

@@ -8,7 +8,9 @@ Script DNA voice checks:
 - one sentence, one picture;
 - numbers and years written as spoken;
 - one drawable analogy per hard idea;
-- skit lines deadpan, about 4 words each, punchline last and shortest;
+- selective "you": it places the viewer in a scene and isn't used for every sentence or every module;
+- mystery questions sound natural aloud, and each takeaway is one short, drawable line;
+- skit lines (if any) deadpan, about 4 words each, punchline last and shortest, never in a module about deaths;
 - real quotes under 15 words with a `[QUOTE]` tag;
 - markup used correctly.
 

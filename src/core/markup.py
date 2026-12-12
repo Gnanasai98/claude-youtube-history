@@ -1,7 +1,7 @@
 """Script markup: turn script.md / draft_vN.md into what the narrator actually says.
 
 Production markup (never read aloud): [SCENE: ...] [CARD] [CHAPTER: ...] [TITLE]
-[STAMP: ...] [QUOTE: ...], "## N." headings, tables, and everything after a Sources
+[STAMP: ...] [QUOTE: ...] [LOOP] [PAYOFF] [MYSTERY], "## N." headings, tables, and everything after a Sources
 heading. Skit lines start with "- " and ARE spoken (without the dash).
 """
 from __future__ import annotations
@@ -9,7 +9,7 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass, field
 
-TAG = re.compile(r"\[(SCENE|CARD|CHAPTER|TITLE|STAMP|QUOTE|TODO)(:[^\]]*)?\]")
+TAG = re.compile(r"\[(SCENE|CARD|CHAPTER|TITLE|STAMP|QUOTE|TODO|LOOP|PAYOFF|MYSTERY)(:[^\]]*)?\]")
 STOP = re.compile(r"^#{1,3}\s*(sources|changes|references|open issues)\b", re.I)
 FOOTER = re.compile(r"^(word count|stats):", re.I)
 
