@@ -10,7 +10,7 @@ Folder: `DIR = $PP_WORKSPACE/scripts/<slug>/` (from `python pp.py status`). Plac
    of facts plus sources). The main session reads only its 5-line summary.
 3. **Outline:** `roles/outliner.md` -> `outline.md`.
 4. **Write:** `roles/writer.md` -> `draft_v1.md`. Then run `python pp.py stats` (writes `stats_v1.json`:
-   word count, sentence lengths, Script DNA positions, banned phrases). Fix any flag that is purely
+   word count, sentence lengths, architecture markers, banned phrases). Fix any flag that is purely
    mechanical (length, banned phrase) before review.
 5. **Review:** one fresh sub-agent runs `roles/combined_reviewer.md` -> `review_v1.json`.
    (Full review, only if the owner asks: `fact_checker.md`, `retention_editor.md`, `style_editor.md` in
@@ -24,10 +24,10 @@ Folder: `DIR = $PP_WORKSPACE/scripts/<slug>/` (from `python pp.py status`). Plac
 
 ## /hook [title]
 Upstream's hook writer, for the picked episode. Read `references/hook.md` and the cold-open rules in the
-channel's `style_guide.md` (Script DNA wins: present tense, named person or one brutal number, twist by
-word 40, no banned phrases, only facts from `factsheet.md` if it exists). Write 5 variants to
+channel's `style_guide.md` (its Story architecture wins: belief hook, contradiction in sentence two, the central
+question, no banned phrases, only facts from `factsheet.md` if it exists). Write 5 variants to
 `{DIR}/hooks.md` with upstream's ratings (drop-off risk, traffic source) and your pick. No stage change.
-The owner replies with a number; the next writer pass (`/script` or `/revise`) uses that hook as the cold open.
+The owner replies with a number; the next writer pass (`/script` or `/revise`) uses that hook as the opening frame (belief and contradiction).
 
 ## One-off script (no episode)
 If the owner asks for a script outside the pipeline (another channel, a test), follow
@@ -40,7 +40,8 @@ Writer pass on `script.md` with the owner's notes -> `draft_v{N+1}.md`, `pp.py s
 (fact checks at least), then deliver as in step 7.
 
 ## Rules
-- The channel's `style_guide.md` (Script DNA, honesty rules, banned list) is the voice. It wins.
+- The channel's `style_guide.md` (Story architecture, Script DNA, honesty rules, banned list) is the structure and the
+  voice. It wins. Every script is built on its Story architecture; `references/story-architecture.md` has the worked example.
 - Upstream's `references/script.md`, `hook.md` and `retention-scripting-guide.md` are merged into the roles
   as listed in `references/upstream-merge.md` (60% re-hook, retention risk map, hook variants). Read that
   table, not the long guides, unless a role asks for them. The style guide wins where they differ.
@@ -57,6 +58,7 @@ Writer pass on `script.md` with the owner's notes -> `draft_v{N+1}.md`, `pp.py s
 - `[TITLE]`
 - `[STAMP: 1325 · Modena]`
 - `[QUOTE: Name, role]`
+- `[LOOP]`, `[PAYOFF]`, `[MYSTERY]`: the open loop, its answer, and each module's mystery question.
 - Skit lines start with "- ".
 
 **Facts.**
