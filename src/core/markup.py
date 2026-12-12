@@ -19,6 +19,7 @@ class Block:
     kind: str            # "para" | "skit" | "tag"
     text: str
     tags: list = field(default_factory=list)
+    offsets: list = field(default_factory=list)   # spoken words before each tag, inside this block
 
 
 def body(md: str) -> list[str]:
@@ -40,7 +41,9 @@ def blocks(md: str) -> list[Block]:
     def flush():
         if para:
             raw = " ".join(para)
-            res.append(Block("para", clean(raw), [m.group(1) for m in TAG.finditer(raw)]))
+            ms = list(TAG.finditer(raw))
+            res.append(Block("para", clean(raw), [m.group(1) for m in ms],
+                             [len(words(clean(raw[:m.start()]))) for m in ms]))
             para.clear()
 
     for l in body(md):

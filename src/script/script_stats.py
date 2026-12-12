@@ -23,7 +23,8 @@ from core.markup import blocks, sentences, spoken_text, words  # noqa: E402
 
 BELIEF = re.compile(r"\b(most people|many people|people think|you might think|you'd think|you'd expect|you probably|"
                     r"everyone knows|we're taught|it's easy to think|we tend to think)\b", re.I)
-YOU = re.compile(r"\b(you|you're|your|you'd|you'll|you've|yourself)\b", re.I)
+# second person that puts the viewer in a scene, not every generic "you"
+YOU = re.compile(r"\b(you're|you are|picture you|imagine you|you wake|you hear|you see|you stand|you feel)\b", re.I)
 COUNTDOWN = re.compile(r"^\s*number (one|two|three|four|five|six|seven|eight|nine|ten)\b", re.I)
 
 
@@ -50,18 +51,19 @@ def analyse(md: str, target: int | None, wpm: int, banned: list[str]) -> dict:
     in_skit, loop_at, payoff_at = False, None, None
     modules = []          # one dict per [CHAPTER]
     for b in bl:
-        for t in b.tags:
+        for i, t in enumerate(b.tags):
+            at = pos + (b.offsets[i] if i < len(b.offsets) else 0)
             count[t] = count.get(t, 0) + 1
             if t == "TITLE" and title_at is None:
-                title_at = pos
-            if t == "CARD" and pos <= first_min_words:
+                title_at = at
+            if t == "CARD" and at <= first_min_words:
                 cards_first_min += 1
             if t == "LOOP" and loop_at is None:
-                loop_at = pos
+                loop_at = at
             if t == "PAYOFF":
-                payoff_at = pos
+                payoff_at = at
             if t == "CHAPTER":
-                modules.append({"start_word": pos, "mystery": 0, "you": 0, "opening": "", "countdown": False})
+                modules.append({"start_word": at, "mystery": 0, "you": 0, "opening": "", "countdown": False})
             if t == "MYSTERY" and modules:
                 modules[-1]["mystery"] += 1
         n = len(words(b.text)) if b.kind != "tag" else 0
