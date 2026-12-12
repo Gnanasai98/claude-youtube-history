@@ -9,6 +9,7 @@ import { UnrealBloomPass } from "three/examples/jsm/postprocessing/UnrealBloomPa
 import { OutputPass } from "three/examples/jsm/postprocessing/OutputPass.js";
 import { ShaderPass } from "three/examples/jsm/postprocessing/ShaderPass.js";
 import { SMAAPass } from "three/examples/jsm/postprocessing/SMAAPass.js";
+import { GTAOPass } from "three/examples/jsm/postprocessing/GTAOPass.js";
 
 export type Grade = { lift: [number, number, number]; gain: [number, number, number]; sat: number; contrast: number; vignette: number; grain: number };
 const GradeShader = {
@@ -25,7 +26,7 @@ const GradeShader = {
       gl_FragColor = vec4(clamp(c,0.0,1.0), 1.0); }`,
 };
 
-export const Post: React.FC<{ frame: number; focus: number; aperture: number; maxblur: number; bloom: [number, number, number]; grade: Grade }> = ({ frame, focus, aperture, maxblur, bloom, grade }) => {
+export const Post: React.FC<{ frame: number; focus: number; aperture: number; maxblur: number; bloom: [number, number, number]; grade: Grade; ao?: boolean }> = ({ frame, focus, aperture, maxblur, bloom, grade, ao }) => {
   const { gl, scene, camera, size } = useThree();
   const P = useMemo(() => {
     const composer = new EffectComposer(gl, new THREE.WebGLRenderTarget(size.width, size.height, { type: THREE.HalfFloatType }));
@@ -33,9 +34,11 @@ export const Post: React.FC<{ frame: number; focus: number; aperture: number; ma
     const bokeh = new BokehPass(scene, camera, { focus, aperture, maxblur });
     const bl = new UnrealBloomPass(new THREE.Vector2(size.width, size.height), bloom[0], bloom[1], bloom[2]);
     const g = new ShaderPass(GradeShader);
-    composer.addPass(new RenderPass(scene, camera)); composer.addPass(bokeh); composer.addPass(bl); composer.addPass(new OutputPass()); composer.addPass(g); composer.addPass(new SMAAPass(size.width, size.height));
+    composer.addPass(new RenderPass(scene, camera));
+    if (ao) { const g = new GTAOPass(scene, camera, size.width, size.height); g.updateGtaoMaterial({ radius: 0.35, distanceExponent: 1.5, thickness: 1, scale: 1.2, samples: 12 }); g.blendIntensity = 0.85; composer.addPass(g); }
+    composer.addPass(bokeh); composer.addPass(bl); composer.addPass(new OutputPass()); composer.addPass(g); composer.addPass(new SMAAPass(size.width, size.height));
     return { composer, bokeh, g };
-  }, [gl, scene, camera, size.width, size.height]);
+  }, [gl, scene, camera, size.width, size.height, ao]);
   useFrame(() => {
     const u = P.bokeh.uniforms as any; u.focus.value = focus; u.aperture.value = aperture; u.maxblur.value = maxblur;
     const gu = P.g.uniforms as any; gu.uLift.value.set(...grade.lift); gu.uGain.value.set(...grade.gain); gu.uSat.value = grade.sat; gu.uCon.value = grade.contrast; gu.uVig.value = grade.vignette; gu.uGrain.value = grade.grain; gu.uFrame.value = frame; gu.uAspect.value = size.width / size.height;
