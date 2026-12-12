@@ -35,13 +35,14 @@ function pillowNormals(src: HTMLCanvasElement, out: HTMLCanvasElement, strength:
 
 // Must be called OUTSIDE the ThreeCanvas: the canvas mounts late, and frames would be captured before the art loads.
 // pad > 1 widens the art box so a raised arm or a held prop is not clipped by the card edge.
-export function useRigTexture(look: SLook, pose: SPose, pad = 1) {
+export type RigComp = React.FC<{ look: SLook; pose: SPose; height: number }>;
+export function useRigTexture(look: SLook, pose: SPose, pad = 1, Rig: RigComp = SheetRig) {
   const RW = Math.round(RIG_W * pad);
   const canvas = useMemo(() => { const c = document.createElement("canvas"); c.width = RW; c.height = RIG_H; return c; }, [RW]);
   const ncan = useMemo(() => { const c = document.createElement("canvas"); c.width = NW; c.height = NH; return c; }, []);
   const tex = useMemo(() => { const t = new THREE.CanvasTexture(canvas); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; }, [canvas]);
   const ntex = useMemo(() => new THREE.CanvasTexture(ncan), [ncan]);
-  const svg = renderToStaticMarkup(<SheetRig look={look} pose={pose} height={RIG_H} />).replace("<svg ", `<svg xmlns="http://www.w3.org/2000/svg" width="${RW}" height="${RIG_H}" `)
+  const svg = renderToStaticMarkup(<Rig look={look} pose={pose} height={RIG_H} />).replace("<svg ", `<svg xmlns="http://www.w3.org/2000/svg" width="${RW}" height="${RIG_H}" `)
     .replace('viewBox="-300 -1200 600 1230"', `viewBox="${-300 * pad} -1200 ${600 * pad} 1230"`).replace(/style="[^"]*"/, "");
   useEffect(() => {
     const h = delayRender("rig");

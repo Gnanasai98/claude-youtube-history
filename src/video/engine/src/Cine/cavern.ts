@@ -11,7 +11,7 @@ export const CAVERN: Cavern = { z0: 6, z1: -26, R: 2.2, sx: 1.12, cy: 1.2, floor
 // The passage drifts left as it recedes, so the background opens up beside the subject.
 export const drift = (z: number) => -1.5 * Math.sin(Math.max(0, -z - 2) * 0.07) ** 2;
 // The chamber swells around the discovery, then narrows into the far tunnel.
-const radiusAt = (c: Cavern, z: number) => c.R * (1 + 0.18 * Math.exp(-(((z + 2.6) / 3.2) ** 2)) - 0.12 * THREE.MathUtils.smoothstep(-z, 8, 16));
+export const radiusAt = (c: Cavern, z: number) => c.R * (1 + 0.18 * Math.exp(-(((z + 2.6) / 3.2) ** 2)) - 0.12 * THREE.MathUtils.smoothstep(-z, 8, 16));
 
 // Layered deformation: broad formations, bulging masses, soft strata ledges, a touch of detail.
 function disp(c: Cavern, a: number, z: number) {
@@ -25,8 +25,8 @@ function disp(c: Cavern, a: number, z: number) {
   const detail = 0.012 * fbm(cs * 6, sn * 6, z * 2, 2);
   return big + mass + ledge + crack + detail;
 }
-const smax = (a: number, b: number, k: number) => { const h = Math.max(k - Math.abs(a - b), 0) / k; return Math.max(a, b) + h * h * k * 0.25; };
-const floorH = (x: number, z: number) => 0.06 * fbm(x * 0.5, z * 0.5, 1.7, 4) + 0.015 * fbm(x * 3, z * 3, 4.1, 2);
+export const smax = (a: number, b: number, k: number) => { const h = Math.max(k - Math.abs(a - b), 0) / k; return Math.max(a, b) + h * h * k * 0.25; };
+export const floorH = (x: number, z: number) => 0.06 * fbm(x * 0.5, z * 0.5, 1.7, 4) + 0.015 * fbm(x * 3, z * 3, 4.1, 2);
 
 function rawPoint(c: Cavern, a: number, z: number) {
   const r = radiusAt(c, z) * (1 + disp(c, a, z));

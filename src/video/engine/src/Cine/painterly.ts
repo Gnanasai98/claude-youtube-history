@@ -68,13 +68,16 @@ export type Paint = {
   bumps?: number;                  // stylised normal strength
   bands?: number; step?: number;   // light steps and how strongly to snap to them
   shadow?: string; shadowMix?: number; shadowEnd?: number; // warm shadow floor
-  jitter?: number;
-  strata?: number;                 // painted strata lines per metre of height (0 = none)                 // how much brush strokes break up the light-band edges
+  jitter?: number;                 // how much brush strokes break up the light-band edges
+  strata?: number;                 // painted strata lines per metre of height (0 = none)
+  atlas?: { brush: THREE.Texture; normal: THREE.Texture }; // another atlas (same channels, A = crack mask)
+  cracks?: number;                 // how dark the atlas cracks paint (0 = ignore A)
+  edge?: number;                   // band edge softness: small = crisp illustrated light shapes
 };
 const lin = (h: string) => new THREE.Color(h); // THREE.Color is linear internally
 
 export function painterly<M extends THREE.MeshStandardMaterial>(mat: M, o: Paint = {}): M {
-  const { brush, normal } = brushAtlas();
+  const { brush, normal } = o.atlas ?? brushAtlas();
   const sc = o.scale ?? [1.6, 0.45], pa = lin(o.patchA ?? "#B0603A"), pb = lin(o.patchB ?? "#E0B070"), sh = lin(o.shadow ?? "#3A1E12");
   mat.customProgramCacheKey = () => "paint" + JSON.stringify(o);
   mat.onBeforeCompile = (s) => {
@@ -110,6 +113,8 @@ export function painterly<M extends THREE.MeshStandardMaterial>(mat: M, o: Paint
       float lip = smoothstep(0.36, 0.43, sd) * (1.0 - smoothstep(0.43, 0.46, sd)) * step(0.5, fract(sw)) * (1.0 - flatG) * ${(o.strata ?? 0) > 0 ? "1.0" : "0.0"};
       pc = mix(pc, pc * vec3(0.62, 0.48, 0.38), seam * 0.6);
       pc = mix(pc, pc * vec3(1.18, 1.12, 1.02), lip * 0.5);
+      ${(o.cracks ?? 0) > 0 ? `float ck = max(tri(uBrush, vPW / ${sc[0].toFixed(3)}, tw).a, tri(uBrush, vPW / ${sc[1].toFixed(3)} + 0.37, tw).a * 0.8);
+      pc = mix(pc, pc * vec3(0.32, 0.22, 0.17), ck * ${(o.cracks ?? 0).toFixed(3)} * (1.0 - 0.6 * smoothstep(0.6, 0.95, abs(vPN.y))));` : ""}
       diffuseColor.rgb = pc;`);
     // stylised normal: perturb the geometric normal with the stroke-height normals (triplanar, view space)
     fs = fs.replace("#include <normal_fragment_maps>", `#include <normal_fragment_maps>
@@ -123,7 +128,7 @@ export function painterly<M extends THREE.MeshStandardMaterial>(mat: M, o: Paint
       {
         float L = dot(outgoingLight, vec3(0.2126, 0.7152, 0.0722));
         float Ls = sqrt(max(L, 0.0)) * ${(o.bands ?? 5).toFixed(1)} + (ppVal - 0.5) * ${(o.jitter ?? 0.4).toFixed(3)};   // perceptual, brush-jittered
-        float q = (floor(Ls) + smoothstep(0.3, 0.7, fract(Ls))) / ${(o.bands ?? 5).toFixed(1)};
+        float q = (floor(Ls) + smoothstep(0.5 - ${(o.edge ?? 0.2).toFixed(3)}, 0.5 + ${(o.edge ?? 0.2).toFixed(3)}, fract(Ls))) / ${(o.bands ?? 5).toFixed(1)};
         float Lp = mix(L, q * q, ${(o.step ?? 0.5).toFixed(3)});
         outgoingLight *= Lp / max(L, 1e-4);
         float sh = 1.0 - smoothstep(0.0, ${(o.shadowEnd ?? 0.06).toFixed(3)}, L);

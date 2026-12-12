@@ -38,7 +38,7 @@ function finish(p: { color: HTMLCanvasElement; height: HTMLCanvasElement; rough:
   return { map, normalMap, roughnessMap };
 }
 // Tileable noise: sample on a torus so the texture wraps without seams.
-const tile = (u: number, v: number, s: number, f: (x: number, y: number, z: number) => number) => {
+export const tile = (u: number, v: number, s: number, f: (x: number, y: number, z: number) => number) => {
   const a = u * Math.PI * 2, b = v * Math.PI * 2, R = s / (Math.PI * 2), r = R * 0.7;
   return f(Math.cos(a) * (R + r * Math.cos(b)) + 40, Math.sin(a) * (R + r * Math.cos(b)) + 9, r * Math.sin(b) + 17);
 };

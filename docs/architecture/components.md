@@ -18,6 +18,9 @@ and post-processing. Its benchmark composition `GoldMine` renders without a GPU 
 `PainterlyCave` is the painterly direction under test: one continuous smoothed cave mesh (`cavern.ts`), the
 painterly material (`painterly.ts`: brush-stroke atlas, triplanar, strata, warm painted shadows), a Kuwahara
 paint filter in `post.tsx`, and flat illustrated `FlatCard` characters drawn after that filter so line art stays clean.
+`IllustratedMine` is revision 2: layered strata cave (`geology.ts`: ledges, joints, cracks, continuous gold vein,
+story props), the painted rock atlas (`rockpaint.ts`, no blur), and `Paper/ExplorerRig.tsx`, an optional explorer
+variant (big head, thin limbs); the house character sheet and `SheetRig` are unchanged.
 
 ## External services
 
