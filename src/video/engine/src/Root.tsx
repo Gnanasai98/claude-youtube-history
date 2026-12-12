@@ -11,6 +11,7 @@ import { WorldEpisode, worldFrames } from "./Paper/World";
 import { RigSheet } from "./Paper/RigSheet";
 import { Thumbnail } from "./Paper/Thumbnail";
 import { GoldMine, GOLDMINE_FRAMES } from "./Cine/GoldMine";
+import { PainterlyCave, PAINTERLY_FRAMES } from "./Cine/PainterlyCave";
 import type { Episode } from "./Episode/types";
 
 // Both compositions take an episode JSON as props (pipeline passes --props=...).
@@ -40,5 +41,6 @@ export const RemotionRoot: React.FC = () => (
     <Composition id="SheetCompare" component={SheetCompare} fps={30} width={1920} height={1080} durationInFrames={1} />
     {/* three.js benchmark scene (render with --gl=swangle when there is no GPU) */}
     <Composition id="GoldMine" component={GoldMine} fps={30} width={1920} height={1080} durationInFrames={GOLDMINE_FRAMES} />
+    <Composition id="PainterlyCave" component={PainterlyCave} fps={30} width={1920} height={1080} durationInFrames={PAINTERLY_FRAMES} />
   </>
 );

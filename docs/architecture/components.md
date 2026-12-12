@@ -15,6 +15,9 @@ re-rendered alone and a bad range spliced with `rerender_range.sh` instead of a 
 seeded procedural textures, cave, props and scatter, `SheetRig` characters as lit, shadow-casting cards,
 and post-processing. Its benchmark composition `GoldMine` renders without a GPU with
 `npx remotion render GoldMine out/goldmine.mp4 --gl=swangle` (about 3.5 s a frame on 4 CPU cores).
+`PainterlyCave` is the painterly direction under test: one continuous smoothed cave mesh (`cavern.ts`), the
+painterly material (`painterly.ts`: brush-stroke atlas, triplanar, strata, warm painted shadows), a Kuwahara
+paint filter in `post.tsx`, and flat illustrated `FlatCard` characters drawn after that filter so line art stays clean.
 
 ## External services
 
